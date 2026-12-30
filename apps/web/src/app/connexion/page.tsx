@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldAlert, Lock, Mail, Loader2, Sparkles, AlertTriangle } from 'lucide-react';
+import { ShieldAlert, Lock, Mail, Loader2, Sparkles, AlertTriangle, Luggage, KeyRound, Building2 } from 'lucide-react';
 import { useAuth } from '../../lib/auth/context';
 import { useDictionary } from '../../lib/i18n/context';
 import { authDictionary } from '../../lib/i18n/dictionaries/auth';
@@ -51,7 +51,7 @@ function ConnexionForm() {
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-brand-400 flex items-center justify-center text-white mx-auto shadow-glow">
           <ShieldAlert className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
           {t.title}
         </h1>
         <p className="text-xs text-slate-500">
@@ -88,7 +88,7 @@ function ConnexionForm() {
               <label className="label-text mb-0">{t.password}</label>
               <Link
                 href="/mot-de-passe-oublie"
-                className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                className="text-[11px] font-medium text-brand-600 dark:text-brand-400 hover:underline"
               >
                 {t.forgot}
               </Link>
@@ -117,30 +117,30 @@ function ConnexionForm() {
 
         {(process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === 'true') && (
         <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-          <span className="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">
+          <span className="text-[11px] font-semibold text-slate-500 block uppercase tracking-wider">
             {t.demoAccounts}
           </span>
           <div className="grid grid-cols-3 gap-1.5 text-[11px]">
             <button
               type="button"
               onClick={() => setDemoAccount('voyageur@example.ci')}
-              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-brand-50 hover:text-brand-700 text-left font-medium transition-colors border border-slate-200 dark:border-slate-700"
+              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-brand-50 hover:text-brand-700 inline-flex items-center gap-1.5 text-left font-medium transition-colors border border-slate-200 dark:border-slate-700"
             >
-              🧳 Voyageur
+              <Luggage className="w-3.5 h-3.5 shrink-0" aria-hidden /> Voyageur
             </button>
             <button
               type="button"
               onClick={() => setDemoAccount('proprietaire@example.ci')}
-              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-brand-50 hover:text-brand-700 text-left font-medium transition-colors border border-slate-200 dark:border-slate-700"
+              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-brand-50 hover:text-brand-700 inline-flex items-center gap-1.5 text-left font-medium transition-colors border border-slate-200 dark:border-slate-700"
             >
-              🏠 Propriétaire
+              <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden /> Propriétaire
             </button>
             <button
               type="button"
               onClick={() => setDemoAccount('agence@riviera-conciergerie.ci')}
-              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-brand-50 hover:text-brand-700 text-left font-medium transition-colors border border-slate-200 dark:border-slate-700"
+              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-brand-50 hover:text-brand-700 inline-flex items-center gap-1.5 text-left font-medium transition-colors border border-slate-200 dark:border-slate-700"
             >
-              🏢 Agence
+              <Building2 className="w-3.5 h-3.5 shrink-0" aria-hidden /> Agence
             </button>
           </div>
         </div>
@@ -148,7 +148,7 @@ function ConnexionForm() {
 
         <div className="text-center pt-2 text-xs text-slate-500">
           {t.noAccount}{' '}
-          <Link href="/inscription" className="font-bold text-brand-600 dark:text-brand-400 hover:underline">
+          <Link href="/inscription" className="font-semibold text-brand-600 dark:text-brand-400 hover:underline">
             {t.createAccount}
           </Link>
         </div>

@@ -20,15 +20,15 @@ export function ContactCard({ title, contact }: { title: string; contact?: Booki
 
   return (
     <div className="p-3 rounded-xl bg-brand-50/60 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-900 space-y-1.5">
-      <p className="text-[11px] font-bold uppercase tracking-wide text-brand-700 dark:text-brand-300">{title}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-700 dark:text-brand-300">{title}</p>
       {name && (
-        <p className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+        <p className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-1.5">
           <UserRound className="w-3.5 h-3.5 text-slate-400" /> {name}
         </p>
       )}
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {contact.phone ? (
-          <a href={`tel:${contact.phone}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-700 dark:text-brand-300 hover:underline">
+          <a href={`tel:${contact.phone}`} className="inline-flex items-center gap-1.5 font-medium text-brand-700 dark:text-brand-300 hover:underline">
             <Phone className="w-3.5 h-3.5" /> {contact.phone}
           </a>
         ) : (

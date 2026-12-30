@@ -59,7 +59,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        sans: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out forwards',
@@ -84,8 +84,11 @@ const config: Config = {
       boxShadow: {
         glass: '0 8px 32px 0 rgba(0, 0, 0, 0.08)',
         'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-        glow: '0 0 20px -3px rgba(0, 105, 92, 0.35)',
-        'glow-amber': '0 0 20px -3px rgba(255, 198, 51, 0.45)',
+        // Ombres sobres : un relief léger plutôt qu'un halo coloré
+        glow: '0 6px 20px -8px rgba(0, 73, 64, 0.28)',
+        'glow-amber': '0 6px 18px -8px rgba(179, 125, 0, 0.35)',
+        card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -6px rgba(15, 23, 42, 0.08)',
+        'card-hover': '0 2px 4px rgba(15, 23, 42, 0.05), 0 16px 32px -12px rgba(15, 23, 42, 0.18)',
       },
     },
   },

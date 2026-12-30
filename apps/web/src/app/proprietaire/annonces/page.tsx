@@ -23,6 +23,7 @@ import { RequireAuth } from '../../../components/RequireAuth';
 import { BookingStatusBadge } from '../../../components/BookingStatusBadge';
 import { BookingChat } from '../../../components/BookingChat';
 import { ContactCard } from '../../../components/ContactCard';
+import { PhotoCarousel } from '../../../components/PhotoCarousel';
 import { PublishDeclarationModal } from '../../../components/PublishDeclarationModal';
 import { useAuth } from '../../../lib/auth/context';
 import { apiRequest } from '../../../lib/auth/api';
@@ -187,7 +188,7 @@ function AnnoncesContent() {
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Mes annonces</h1>
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Mes annonces</h1>
             <p className="text-xs text-slate-500">Gérez vos biens et vos réservations reçues</p>
           </div>
         </div>
@@ -210,7 +211,7 @@ function AnnoncesContent() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Vos biens ({properties.length})</h2>
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Vos biens ({properties.length})</h2>
         {properties.length === 0 ? (
           <div className="glass-card p-8 text-center text-sm text-slate-500">
             Vous n&apos;avez pas encore publié d&apos;annonce.
@@ -219,16 +220,10 @@ function AnnoncesContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {properties.map((p) => (
               <div key={p.id} className="glass-card overflow-hidden">
-                <div className="h-32 bg-slate-200 dark:bg-slate-800 relative">
-                  {p.photos?.[0]?.url ? (
-                    <img src={p.photos[0].url} alt={p.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-400">
-                      <BedDouble className="w-6 h-6" />
-                    </div>
-                  )}
+                <div className="relative">
+                  <PhotoCarousel photos={p.photos || []} alt={p.title} className="aspect-[16/10]" />
                   {p.isBoosted && (
-                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory-500 text-slate-900">
+                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ivory-500 text-slate-900">
                       <Star className="w-3 h-3" /> En vedette
                     </span>
                   )}
@@ -237,10 +232,10 @@ function AnnoncesContent() {
                   <div className="flex items-center gap-1 text-[11px] text-slate-500">
                     <MapPin className="w-3 h-3" /> {p.commune}
                   </div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">{p.title}</h3>
-                  <p className="text-xs font-black text-brand-600 dark:text-brand-400">{formatCfa(p.pricePerNightCfa)} / nuit</p>
+                  <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate">{p.title}</h3>
+                  <p className="text-xs font-semibold text-brand-600 dark:text-brand-400">{formatCfa(p.pricePerNightCfa)} / nuit</p>
                   <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                       p.status === 'published'
                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
@@ -301,7 +296,7 @@ function AnnoncesContent() {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Demandes et réservations reçues ({bookings.length})</h2>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Demandes et réservations reçues ({bookings.length})</h2>
           <p className="text-[11px] text-slate-500">
             Acceptez ou refusez chaque demande, puis contactez le voyageur : le séjour se règle directement entre vous.
           </p>
@@ -315,7 +310,7 @@ function AnnoncesContent() {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">{b.property?.title}</h3>
+                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{b.property?.title}</h3>
                       <BookingStatusBadge status={b.status} />
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -323,7 +318,7 @@ function AnnoncesContent() {
                     </p>
                   </div>
                   <div className="text-right space-y-2">
-                    <p className="font-black text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
+                    <p className="font-semibold text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
                     {b.status === BookingStatus.PENDING && (
                       <div className="flex gap-1.5 justify-end">
                         <button
@@ -403,7 +398,7 @@ function AnnoncesContent() {
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">Mettre en avant</h2>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Mettre en avant</h2>
                 <p className="text-[11px] text-slate-500">{boostTarget.title}</p>
               </div>
             </div>
@@ -429,10 +424,10 @@ function AnnoncesContent() {
                     }`}
                   >
                     <div>
-                      <p className="text-sm font-bold text-slate-900 dark:text-white">{pricing.label}</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{pricing.label}</p>
                       <p className="text-[11px] text-slate-500">En tête d&apos;affiche pendant {pricing.durationDays} jours</p>
                     </div>
-                    <p className="text-sm font-black text-ivory-700 dark:text-ivory-400">{formatCfa(pricing.priceCfa)}</p>
+                    <p className="text-sm font-semibold text-ivory-700 dark:text-ivory-400">{formatCfa(pricing.priceCfa)}</p>
                   </button>
                 );
               })}

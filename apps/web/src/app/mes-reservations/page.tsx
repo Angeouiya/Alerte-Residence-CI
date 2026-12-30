@@ -43,7 +43,7 @@ function RatingForm({ bookingId, onDone }: { bookingId: string; onDone: () => vo
 
   return (
     <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-      <p className="text-xs font-bold text-slate-700 dark:text-slate-300">Noter ce séjour</p>
+      <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Noter ce séjour</p>
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" onClick={() => setScore(n)} aria-label={`${n} étoiles`}>
@@ -112,7 +112,7 @@ export default function MesReservationsPage() {
             <CalendarCheck className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Mes réservations</h1>
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Mes réservations</h1>
             <p className="text-xs text-slate-500">
               Vos demandes et séjours. L&apos;hôte accepte ou refuse chaque demande ; le séjour se règle directement avec lui.
             </p>
@@ -147,7 +147,7 @@ export default function MesReservationsPage() {
 
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">{b.property?.title || 'Annonce'}</h3>
+                      <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{b.property?.title || 'Annonce'}</h3>
                       <BookingStatusBadge status={b.status} />
                     </div>
                     <p className="text-[11px] text-slate-500 flex items-center gap-1">
@@ -160,7 +160,7 @@ export default function MesReservationsPage() {
 
                   <div className="text-right space-y-2">
                     <div>
-                      <p className="font-black text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
+                      <p className="font-semibold text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
                       <p className="text-[10px] text-slate-500">à régler avec l&apos;hôte</p>
                     </div>
                     {(b.status === BookingStatus.PENDING || b.status === BookingStatus.CONFIRMED) && (

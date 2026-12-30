@@ -75,7 +75,7 @@ function TableauDeBordContent() {
             <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Tableau de bord</h1>
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Tableau de bord</h1>
             <p className="text-xs text-slate-500">Revenus, occupation et activité de vos annonces</p>
           </div>
         </div>
@@ -112,7 +112,7 @@ function TableauDeBordContent() {
           </div>
 
           <div className="glass-card p-6 space-y-4">
-            <h2 className="font-bold text-sm text-slate-900 dark:text-white">Réservations par commune</h2>
+            <h2 className="font-semibold text-sm text-slate-900 dark:text-white">Réservations par commune</h2>
             {Object.keys(summary.byCommune).length === 0 ? (
               <p className="text-xs text-slate-500">Aucune donnée disponible.</p>
             ) : (
@@ -126,7 +126,7 @@ function TableauDeBordContent() {
                         style={{ width: `${Math.min(100, (count / summary.totalBookings) * 100)}%` }}
                       />
                     </div>
-                    <span className="text-xs font-bold text-slate-900 dark:text-white w-6 text-right">{count}</span>
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white w-6 text-right">{count}</span>
                   </div>
                 ))}
               </div>
@@ -134,7 +134,7 @@ function TableauDeBordContent() {
           </div>
 
           <div className="glass-card p-6 space-y-4">
-            <h2 className="font-bold text-sm text-slate-900 dark:text-white">Activité des 7 derniers jours</h2>
+            <h2 className="font-semibold text-sm text-slate-900 dark:text-white">Activité des 7 derniers jours</h2>
             <div className="flex items-end gap-2 h-32">
               {summary.recentTrends.map((t) => {
                 const maxBookings = Math.max(...summary.recentTrends.map((x) => x.bookings), 1);
@@ -162,7 +162,7 @@ function StatCard({ icon: Icon, label, value, accent }: { icon: any; label: stri
       <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${accent ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
         <Icon className="w-4 h-4" />
       </div>
-      <p className="text-lg font-black text-slate-900 dark:text-white">{value}</p>
+      <p className="text-lg font-semibold text-slate-900 dark:text-white">{value}</p>
       <p className="text-[11px] text-slate-500">{label}</p>
     </div>
   );

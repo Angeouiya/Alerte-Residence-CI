@@ -68,7 +68,7 @@ function RetourContent() {
       )}
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
           {resultStatus === 'success'
             ? 'Paiement Confirmé !'
             : resultStatus === 'failed'
@@ -80,21 +80,21 @@ function RetourContent() {
         </p>
       </div>
 
-      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-left space-y-1.5 font-mono">
+      <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-left space-y-1.5 tabular-nums">
         <div className="flex justify-between text-slate-500">
           <span>Référence :</span>
-          <span className="font-bold text-slate-800 dark:text-slate-200">{ref}</span>
+          <span className="font-semibold text-slate-800 dark:text-slate-200">{ref}</span>
         </div>
         <div className="flex justify-between text-slate-500">
           <span>Montant :</span>
-          <span className="font-bold text-brand-600 dark:text-brand-400">{formatCfa(amount)}</span>
+          <span className="font-semibold text-brand-600 dark:text-brand-400">{formatCfa(amount)}</span>
         </div>
       </div>
 
       {/* Simulator buttons for sandbox & testing */}
       {isMock && resultStatus === 'pending' && (
         <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-3">
-          <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
+          <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
             🧪 Simulateur de Passerelle de Paiement (Dev / Sandbox)
           </p>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">

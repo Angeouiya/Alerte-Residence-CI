@@ -49,7 +49,7 @@ export default function NousContacterPage() {
         <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white mx-auto shadow-glow">
           <Mail className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Nous contacter</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Nous contacter</h1>
         <p className="text-xs text-slate-500">Une question, une difficulté ? Écrivez-nous, nous vous répondons rapidement.</p>
       </div>
 

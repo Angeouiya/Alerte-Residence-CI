@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/inter/wght.css';
 import './globals.css';
 import { AuthProvider } from '../lib/auth/context';
 import { LanguageProvider } from '../lib/i18n/context';

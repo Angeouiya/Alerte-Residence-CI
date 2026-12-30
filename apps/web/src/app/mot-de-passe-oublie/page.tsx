@@ -36,7 +36,7 @@ export default function MotDePasseOubliePage() {
       <div>
         <Link
           href="/connexion"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Retour à la connexion
@@ -45,7 +45,7 @@ export default function MotDePasseOubliePage() {
 
       <div className="glass-panel p-6 sm:p-8 space-y-5">
         <div className="text-center space-y-1.5">
-          <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
             Mot de passe oublié ?
           </h1>
           <p className="text-xs text-slate-500">
@@ -69,7 +69,7 @@ export default function MotDePasseOubliePage() {
 
             {successData.devResetToken && (
               <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs space-y-2">
-                <span className="font-bold text-amber-800 dark:text-amber-300 block">
+                <span className="font-semibold text-amber-800 dark:text-amber-300 block">
                   🧪 Lien de test direct (Mode Dev) :
                 </span>
                 <Link

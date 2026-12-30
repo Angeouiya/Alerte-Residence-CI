@@ -7,15 +7,13 @@ import {
   Search,
   MapPin,
   Users,
-  ShieldCheck,
+  CalendarCheck,
   ArrowRight,
-  Wallet,
-  Building2,
-  BedDouble,
-  Star,
+  Handshake,
+  BadgeCheck,
 } from 'lucide-react';
 import { apiRequest } from '../lib/auth/api';
-import { formatCfa } from '../lib/utils';
+import { PropertyCard } from '../components/PropertyCard';
 import { useDictionary } from '../lib/i18n/context';
 import { homeDictionary } from '../lib/i18n/dictionaries/home';
 import { CI_COMMUNES } from '@alerte-residence/shared';
@@ -44,9 +42,9 @@ export default function HomePage() {
   };
 
   const valueProps = [
-    { icon: ShieldCheck, ...t.valueProps[0] },
-    { icon: Wallet, ...t.valueProps[1] },
-    { icon: Building2, ...t.valueProps[2] },
+    { icon: CalendarCheck, ...t.valueProps[0] },
+    { icon: Handshake, ...t.valueProps[1] },
+    { icon: BadgeCheck, ...t.valueProps[2] },
   ];
 
   return (
@@ -60,7 +58,7 @@ export default function HomePage() {
 
         <div className="relative z-10 text-center space-y-10 px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
           <div className="space-y-6 max-w-2xl mx-auto">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight text-balance">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-white tracking-tight leading-tight text-balance">
               {t.heroTitle1}<br className="hidden sm:block" /> {t.heroTitle2}
             </h1>
             <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-lg mx-auto">
@@ -113,7 +111,7 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
               <v.icon className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">{v.title}</h3>
+            <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{v.title}</h3>
             <p className="text-xs text-slate-500 leading-relaxed">{v.desc}</p>
           </div>
         ))}
@@ -122,8 +120,8 @@ export default function HomePage() {
       {/* Featured Properties */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">{t.featuredTitle}</h2>
-          <Link href="/recherche" className="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{t.featuredTitle}</h2>
+          <Link href="/recherche" className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
             {t.seeAll} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -131,7 +129,7 @@ export default function HomePage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="glass-card h-64 animate-pulse bg-slate-100 dark:bg-slate-900" />
+              <div key={i} className="rounded-2xl aspect-[4/5] animate-pulse bg-slate-100 dark:bg-slate-900" />
             ))}
           </div>
         ) : featured.length === 0 ? (
@@ -140,41 +138,8 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featured.map((p) => (
-              <Link
-                key={p.id}
-                href={`/logement/${p.id}`}
-                className="glass-card overflow-hidden group hover:shadow-glow transition-all"
-              >
-                <div className="h-40 bg-slate-200 dark:bg-slate-800 overflow-hidden relative">
-                  {p.photos?.[0]?.url ? (
-                    <img
-                      src={p.photos[0].url}
-                      alt={p.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-400">
-                      <BedDouble className="w-8 h-8" />
-                    </div>
-                  )}
-                  {p.isBoosted && (
-                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory-500 text-slate-900">
-                      <Star className="w-3 h-3" /> En vedette
-                    </span>
-                  )}
-                </div>
-                <div className="p-4 space-y-1.5">
-                  <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                    <MapPin className="w-3 h-3" />
-                    {p.commune}
-                  </div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">{p.title}</h3>
-                  <p className="text-sm font-black text-brand-600 dark:text-brand-400">
-                    {formatCfa(p.pricePerNightCfa)} <span className="text-[11px] font-medium text-slate-400">{t.perNight}</span>
-                  </p>
-                </div>
-              </Link>
+            {featured.map((p, i) => (
+              <PropertyCard key={p.id} property={p} index={i} />
             ))}
           </div>
         )}

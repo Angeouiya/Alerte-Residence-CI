@@ -14,6 +14,18 @@ import {
   Loader2,
   AlertCircle,
   Gift,
+  Megaphone,
+  CalendarCheck,
+  CalendarClock,
+  Headset,
+  MessagesSquare,
+  BarChart3,
+  FileSpreadsheet,
+  UsersRound,
+  Network,
+  FileBarChart,
+  Check,
+  type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth/context';
 import { apiRequest } from '../../lib/auth/api';
@@ -23,6 +35,41 @@ import {
   PaymentMethod,
   UserRole,
 } from '@alerte-residence/shared';
+
+interface PlanFeature {
+  icon: LucideIcon;
+  label: string;
+}
+
+/** Chaque avantage d'une formule est accompagné de son icône. */
+const FEATURES = {
+  listings: (n: number): PlanFeature => ({ icon: Megaphone, label: `Publication de ${n} annonces` }),
+  requests: { icon: CalendarCheck, label: 'Réception et gestion des demandes de réservation' },
+  contact: { icon: PhoneCall, label: 'Contact direct avec les voyageurs' },
+  availability: { icon: CalendarClock, label: 'Gestion des disponibilités' },
+  chat: { icon: MessagesSquare, label: 'Chat intégré avec les voyageurs' },
+  dashboard: { icon: BarChart3, label: 'Tableau de bord avec statistiques intégrées' },
+  csv: { icon: FileSpreadsheet, label: 'Export CSV' },
+  team: { icon: UsersRound, label: 'Gestion d\'équipe agence (Manager / Membres)' },
+  multiOwner: { icon: Network, label: 'Gestion multi-propriétaires' },
+  report: { icon: FileBarChart, label: 'Rapport de suivi automatisé (hebdomadaire)' },
+  support: (when: string): PlanFeature => ({ icon: Headset, label: `Support propriétaire ${when}` }),
+} satisfies Record<string, PlanFeature | ((...args: any[]) => PlanFeature)>;
+
+const FREE_PLAN_FEATURES: PlanFeature[] = [FEATURES.listings(3), FEATURES.requests, FEATURES.contact];
+
+function FeatureList({ features }: { features: PlanFeature[] }) {
+  return (
+    <ul className="space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-[13px]">
+      {features.map((feat) => (
+        <li key={feat.label} className="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
+          <feat.icon className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0 mt-px" strokeWidth={1.75} aria-hidden />
+          <span>{feat.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function AbonnementPage() {
   const router = useRouter();
@@ -57,11 +104,11 @@ export default function AbonnementPage() {
       icon: Building,
       color: 'border-slate-300',
       features: [
-        'Publication de 5 annonces',
-        'Réception et gestion des réservations',
-        'Paiement Mobile Money sécurisé des séjours',
-        'Gestion des disponibilités',
-        'Support propriétaire à la demande',
+        FEATURES.listings(5),
+        FEATURES.requests,
+        FEATURES.contact,
+        FEATURES.availability,
+        FEATURES.support('à la demande'),
       ],
     },
     {
@@ -69,19 +116,19 @@ export default function AbonnementPage() {
       name: 'Pro Argent',
       subtitle: 'Pour les propriétaires et agences actifs',
       monthlyPrice: 25000,
-      badge: 'Le plus populaire ⭐',
+      badge: 'Le plus populaire',
       icon: Shield,
       popular: true,
       color: 'border-brand-500 ring-2 ring-brand-500/20 shadow-glow',
       features: [
-        'Publication de 15 annonces',
-        'Réception et gestion des réservations',
-        'Paiement Mobile Money sécurisé des séjours',
-        'Chat intégré avec les voyageurs',
-        'Tableau de bord avec statistiques intégrées',
-        'Export CSV',
-        'Gestion d\'équipe agence (Manager / Membres)',
-        'Support propriétaire 5j/7',
+        FEATURES.listings(15),
+        FEATURES.requests,
+        FEATURES.contact,
+        FEATURES.chat,
+        FEATURES.dashboard,
+        FEATURES.csv,
+        FEATURES.team,
+        FEATURES.support('5j/7'),
       ],
     },
     {
@@ -93,15 +140,15 @@ export default function AbonnementPage() {
       icon: Landmark,
       color: 'border-ivory-500 ring-2 ring-ivory-400/30',
       features: [
-        'Publication de 30 annonces',
-        'Réception et gestion des réservations',
-        'Gestion multi-propriétaires',
-        'Paiement Mobile Money sécurisé des séjours',
-        'Tableau de bord avec statistiques intégrées',
-        'Export CSV',
-        'Chat intégré avec les voyageurs',
-        'Rapport de suivi automatisé (hebdomadaire)',
-        'Support propriétaire 7j/7',
+        FEATURES.listings(30),
+        FEATURES.requests,
+        FEATURES.contact,
+        FEATURES.multiOwner,
+        FEATURES.chat,
+        FEATURES.dashboard,
+        FEATURES.csv,
+        FEATURES.report,
+        FEATURES.support('7j/7'),
       ],
     },
   ];
@@ -150,10 +197,10 @@ export default function AbonnementPage() {
     <div className="max-w-6xl mx-auto space-y-12">
       {/* Header */}
       <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <span className="text-xs font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
           Offres &amp; Abonnements
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight">
           Une formule adaptée à chaque besoin
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -165,11 +212,11 @@ export default function AbonnementPage() {
       {currentSub?.hasActiveSubscription && (
         <div className="glass-card p-6 bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">
-              ✓
+            <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+              <Check className="w-5 h-5" aria-hidden />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+              <h3 className="font-semibold text-slate-900 dark:text-white text-sm">
                 Vous disposez d&apos;un abonnement actif
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -177,7 +224,7 @@ export default function AbonnementPage() {
               </p>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300">
+          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300">
             Formule Active
           </span>
         </div>
@@ -189,13 +236,13 @@ export default function AbonnementPage() {
           {[
             { m: 1, label: '1 mois' },
             { m: 6, label: '6 mois (-10%)' },
-            { m: 12, label: '12 mois (-20%) 🔥' },
+            { m: 12, label: '12 mois (-20%)' },
           ].map((dur) => (
             <button
               key={dur.m}
               type="button"
               onClick={() => setDurationMonths(dur.m)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                 durationMonths === dur.m
                   ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -216,31 +263,24 @@ export default function AbonnementPage() {
               <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                 <Gift className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 Gratuit
               </span>
             </div>
             <div>
-              <h3 className="font-extrabold text-base text-slate-900 dark:text-white">Offre départ</h3>
+              <h3 className="font-semibold text-base text-slate-900 dark:text-white">Offre départ</h3>
               <p className="text-[11px] text-slate-500">Pour découvrir la plateforme sans engagement</p>
             </div>
             <div className="pt-2">
               <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-black text-slate-900 dark:text-white font-mono">0 FCFA</span>
+                <span className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">0 FCFA</span>
               </div>
               <span className="text-[10px] text-slate-500 font-medium">toujours actif par défaut</span>
             </div>
-            <ul className="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-              {['Publication de 3 annonces', 'Réception de réservation', 'Paiement Mobile Money'].map((feat, i) => (
-                <li key={i} className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5" />
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
+            <FeatureList features={FREE_PLAN_FEATURES} />
           </div>
           <div className="pt-6">
-            <span className="block w-full text-center py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <span className="block w-full text-center py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               Formule active par défaut
             </span>
           </div>
@@ -272,19 +312,19 @@ export default function AbonnementPage() {
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                     {plan.badge}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900 dark:text-white">{plan.name}</h3>
+                  <h3 className="font-semibold text-base text-slate-900 dark:text-white">{plan.name}</h3>
                   <p className="text-[11px] text-slate-500">{plan.subtitle}</p>
                 </div>
 
                 <div className="pt-2">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black text-slate-900 dark:text-white font-mono">
+                    <span className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
                       {formatCfa(price)}
                     </span>
                   </div>
@@ -293,27 +333,26 @@ export default function AbonnementPage() {
                   </span>
                 </div>
 
-                <ul className="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-                  {plan.features.map((feat, i) => (
-                    <li key={i} className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+                <FeatureList features={plan.features} />
               </div>
 
               <div className="pt-6">
                 <button
                   type="button"
                   onClick={() => setSelectedPlan(plan.id)}
-                  className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`w-full py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isSelected
                       ? 'bg-brand-600 text-white shadow-glow'
                       : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
-                  {isSelected ? 'Formule sélectionnée ✓' : 'Choisir cette formule'}
+                  {isSelected ? (
+                    <span className="inline-flex items-center justify-center gap-1.5">
+                      <Check className="w-3.5 h-3.5" aria-hidden /> Formule sélectionnée
+                    </span>
+                  ) : (
+                    'Choisir cette formule'
+                  )}
                 </button>
               </div>
             </div>
@@ -324,12 +363,12 @@ export default function AbonnementPage() {
       {/* Checkout Form */}
       <div className="glass-panel p-6 sm:p-8 max-w-2xl mx-auto space-y-6">
         <div className="space-y-1 border-b border-slate-200 dark:border-slate-800 pb-4">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-brand-600" />
             Règlement sécurisé — {currentPlanDetails.name}
           </h2>
           <p className="text-xs text-slate-500">
-            Montant total : <strong className="text-slate-900 dark:text-white font-mono">{formatCfa(calculatedTotal)}</strong> pour {durationMonths} mois.
+            Montant total : <strong className="text-slate-900 dark:text-white tabular-nums">{formatCfa(calculatedTotal)}</strong> pour {durationMonths} mois.
           </p>
         </div>
 
@@ -362,7 +401,7 @@ export default function AbonnementPage() {
                       : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
                   }`}
                 >
-                  <span className="text-xs font-bold block truncate">{m.label}</span>
+                  <span className="text-xs font-semibold block truncate">{m.label}</span>
                 </button>
               ))}
             </div>

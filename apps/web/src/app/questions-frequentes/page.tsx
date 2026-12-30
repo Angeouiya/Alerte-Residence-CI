@@ -37,10 +37,10 @@ export default function QuestionsFrequentesPage() {
         <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white mx-auto shadow-glow">
           <HelpCircle className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Questions fréquentes</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Questions fréquentes</h1>
         <p className="text-xs text-slate-500">
           Vous ne trouvez pas de réponse ?{' '}
-          <Link href="/nous-contacter" className="font-bold text-brand-600 hover:underline">
+          <Link href="/nous-contacter" className="font-semibold text-brand-600 hover:underline">
             Contactez-nous
           </Link>
         </p>
@@ -56,7 +56,7 @@ export default function QuestionsFrequentesPage() {
                 onClick={() => setOpenIndex(isOpen ? null : i)}
                 className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left"
               >
-                <span className="text-sm font-bold text-slate-900">{faq.question}</span>
+                <span className="text-sm font-semibold text-slate-900">{faq.question}</span>
                 <ChevronDown className={cn('w-4 h-4 text-brand-600 shrink-0 transition-transform', isOpen && 'rotate-180')} />
               </button>
               {isOpen && (

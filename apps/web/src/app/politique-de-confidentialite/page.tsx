@@ -6,7 +6,7 @@ export const metadata = { title: 'Politique de gestion des données personnelles
 export default function PolitiqueConfidentialitePage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <h1 className="text-2xl font-extrabold text-slate-900">Politique de gestion des données personnelles</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">Politique de gestion des données personnelles</h1>
 
       <div className="glass-card p-4 flex items-start gap-3 border-ivory-400 bg-ivory-50/60">
         <AlertTriangle className="w-5 h-5 text-ivory-600 shrink-0 mt-0.5" />
@@ -18,12 +18,12 @@ export default function PolitiqueConfidentialitePage() {
 
       <div className="glass-panel p-6 sm:p-8 space-y-5 text-sm text-slate-700 leading-relaxed">
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900">1. Responsable du traitement</h2>
+          <h2 className="font-semibold text-slate-900">1. Responsable du traitement</h2>
           <p>[Raison sociale], [Adresse], Côte d&apos;Ivoire — contact données personnelles : [Contact DPO].</p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900">2. Données collectées</h2>
+          <h2 className="font-semibold text-slate-900">2. Données collectées</h2>
           <p>
             Nom, adresse email, numéro de téléphone, commune de résidence, informations de réservation, et, pour un
             compte agence, le numéro d&apos;agrément professionnel. Lorsqu&apos;un voyageur envoie une demande de
@@ -36,7 +36,7 @@ export default function PolitiqueConfidentialitePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900">3. Finalités du traitement</h2>
+          <h2 className="font-semibold text-slate-900">3. Finalités du traitement</h2>
           <p>
             Gestion des comptes, mise en relation entre voyageurs et hôtes, traitement des demandes de réservation, paiement des abonnements,
             messagerie liée à une réservation, et amélioration du service.
@@ -44,7 +44,7 @@ export default function PolitiqueConfidentialitePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900">4. Conservation</h2>
+          <h2 className="font-semibold text-slate-900">4. Conservation</h2>
           <p>
             Les données sont conservées pendant la durée nécessaire aux finalités mentionnées ci-dessus, et au minimum
             pendant la durée légale de conservation des documents commerciaux.
@@ -52,11 +52,11 @@ export default function PolitiqueConfidentialitePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-bold text-slate-900">5. Droits des personnes concernées</h2>
+          <h2 className="font-semibold text-slate-900">5. Droits des personnes concernées</h2>
           <p>
             Conformément à la réglementation applicable, toute personne dispose d&apos;un droit d&apos;accès, de
             rectification et de suppression de ses données. Ces droits peuvent être exercés via le formulaire{' '}
-            <a href="/nous-contacter" className="font-bold text-brand-600 hover:underline">
+            <a href="/nous-contacter" className="font-semibold text-brand-600 hover:underline">
               Nous contacter
             </a>
             .

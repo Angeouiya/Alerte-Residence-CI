@@ -55,7 +55,7 @@ function ResetPasswordForm() {
     <div className="max-w-md mx-auto space-y-6 animate-enter">
       <div className="glass-panel p-6 sm:p-8 space-y-5">
         <div className="text-center space-y-1.5">
-          <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
             Nouveau mot de passe
           </h1>
           <p className="text-xs text-slate-500">

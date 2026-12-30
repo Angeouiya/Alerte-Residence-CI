@@ -11,7 +11,7 @@ import {
   Loader2,
   ShieldCheck,
   AlertCircle,
-  Sparkles,
+  Send,
   Check,
   Star,
   CheckCircle2,
@@ -23,6 +23,8 @@ import { formatCfa } from '../../../lib/utils';
 import { useDictionary } from '../../../lib/i18n/context';
 import { logementDictionary } from '../../../lib/i18n/dictionaries/logement';
 import { ContactCard } from '../../../components/ContactCard';
+import { PhotoGallery } from '../../../components/PhotoGallery';
+import { AmenityBadge } from '../../../components/AmenityBadge';
 
 export default function LogementDetailPage() {
   const params = useParams();
@@ -125,44 +127,26 @@ export default function LogementDetailPage() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2 space-y-6">
-        <div className="h-72 sm:h-96 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800">
-          {property.photos?.[0]?.url ? (
-            <img src={property.photos[0].url} alt={property.title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-slate-400">
-              <BedDouble className="w-10 h-10" />
-            </div>
-          )}
-        </div>
-
-        {property.photos?.length > 1 && (
-          <div className="grid grid-cols-4 gap-2">
-            {property.photos.slice(1, 5).map((photo: any) => (
-              <div key={photo.id} className="h-20 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800">
-                <img src={photo.url} alt="" className="w-full h-full object-cover" />
-              </div>
-            ))}
-          </div>
-        )}
+        <PhotoGallery photos={property.photos || []} title={property.title} />
 
         <div className="space-y-3">
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
             <MapPin className="w-3.5 h-3.5" />
             {property.commune}
             {property.trustScore > 0 && (
-              <span className="ml-2 inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-semibold">
+              <span className="ml-2 inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 {t.trustScore} {property.trustScore.toFixed(1)}
               </span>
             )}
             {ratings && ratings.average !== null && (
-              <span className="ml-2 inline-flex items-center gap-1 text-ivory-700 dark:text-ivory-400 font-semibold">
+              <span className="ml-2 inline-flex items-center gap-1 text-ivory-700 dark:text-ivory-400 font-medium">
                 <Star className="w-3.5 h-3.5 fill-current" />
                 {ratings.average} ({ratings.count} avis)
               </span>
             )}
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">{property.title}</h1>
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{property.title}</h1>
 
           <div className="flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400 pt-1">
             <span className="flex items-center gap-1.5">
@@ -180,16 +164,10 @@ export default function LogementDetailPage() {
 
           {property.amenities?.length > 0 && (
             <div className="pt-4 space-y-2">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">{t.amenities}</h3>
-              <div className="flex flex-wrap gap-2">
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{t.amenities}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                 {property.amenities.map((a: string) => (
-                  <span
-                    key={a}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                  >
-                    <Check className="w-3 h-3 text-brand-600" />
-                    {a.replace(/_/g, ' ')}
-                  </span>
+                  <AmenityBadge key={a} amenityKey={a} />
                 ))}
               </div>
             </div>
@@ -197,14 +175,14 @@ export default function LogementDetailPage() {
 
           {ratings && ratings.items.length > 0 && (
             <div className="pt-6 space-y-3">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
                 Avis des voyageurs ({ratings.count})
               </h3>
               <div className="space-y-3">
                 {ratings.items.map((r: any) => (
                   <div key={r.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{r.authorName || 'Voyageur'}</p>
+                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{r.authorName || 'Voyageur'}</p>
                       <div className="flex items-center gap-0.5">
                         {[1, 2, 3, 4, 5].map((n) => (
                           <Star key={n} className={`w-3.5 h-3.5 ${n <= r.score ? 'fill-ivory-500 text-ivory-500' : 'text-slate-300 dark:text-slate-700'}`} />
@@ -224,7 +202,7 @@ export default function LogementDetailPage() {
       <div className="lg:col-span-1">
         <div className="glass-panel p-6 space-y-4 sticky top-24">
           <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-black text-slate-900 dark:text-white">{formatCfa(property.pricePerNightCfa)}</span>
+            <span className="text-2xl font-semibold text-slate-900 dark:text-white">{formatCfa(property.pricePerNightCfa)}</span>
             <span className="text-xs text-slate-500">{t.perNight}</span>
           </div>
 
@@ -233,14 +211,14 @@ export default function LogementDetailPage() {
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">{t.requestSentTitle}</p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.requestSentTitle}</p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{t.requestSentText}</p>
                 </div>
               </div>
               <ContactCard title={t.hostContact} contact={sentRequest.host} />
               <div className="text-xs text-slate-600 dark:text-slate-400 flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span>{t.estimatedTotal}</span>
-                <span className="font-bold text-slate-900 dark:text-white">{formatCfa(sentRequest.totalAmountCfa)}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{formatCfa(sentRequest.totalAmountCfa)}</span>
               </div>
               <Link href="/mes-reservations" className="btn-primary w-full py-2.5 text-sm">
                 {t.seeMyRequests}
@@ -302,7 +280,7 @@ export default function LogementDetailPage() {
                       <span>{formatCfa(property.cleaningFeeCfa)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1">
+                  <div className="flex justify-between font-semibold text-slate-900 dark:text-white pt-1">
                     <span>{t.estimatedTotal}</span>
                     <span>{formatCfa(totalAmount)}</span>
                   </div>
@@ -310,7 +288,7 @@ export default function LogementDetailPage() {
               )}
 
               <button type="button" onClick={handleBook} disabled={isBooking} className="btn-accent w-full py-3 text-sm">
-                {isBooking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {isBooking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {isBooking ? t.booking : t.bookNow}
               </button>
 

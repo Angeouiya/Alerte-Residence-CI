@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { MapPin, Users, Search, BedDouble, Loader2, SlidersHorizontal, Star } from 'lucide-react';
+import { MapPin, Users, Search, Loader2, SlidersHorizontal } from 'lucide-react';
 import { apiRequest } from '../../lib/auth/api';
-import { formatCfa } from '../../lib/utils';
+import { PropertyCard } from '../../components/PropertyCard';
 import { useDictionary } from '../../lib/i18n/context';
 import { rechercheDictionary } from '../../lib/i18n/dictionaries/recherche';
 import { CI_COMMUNES } from '@alerte-residence/shared';
@@ -112,40 +111,8 @@ function RechercheContent() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {results.map((p) => (
-            <Link
-              key={p.id}
-              href={`/logement/${p.id}`}
-              className="glass-card overflow-hidden group hover:shadow-glow transition-all"
-            >
-              <div className="h-40 bg-slate-200 dark:bg-slate-800 overflow-hidden relative">
-                {p.photos?.[0]?.url ? (
-                  <img src={p.photos[0].url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-400">
-                    <BedDouble className="w-8 h-8" />
-                  </div>
-                )}
-                {p.isBoosted && (
-                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory-500 text-slate-900">
-                    <Star className="w-3 h-3" /> En vedette
-                  </span>
-                )}
-              </div>
-              <div className="p-4 space-y-1.5">
-                <div className="flex items-center gap-1 text-[11px] text-slate-500">
-                  <MapPin className="w-3 h-3" />
-                  {p.commune}
-                </div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">{p.title}</h3>
-                <p className="text-[11px] text-slate-500">
-                  {p.bedrooms} {t.bedroomsShort} · {p.maxGuests} {t.guestsMax}
-                </p>
-                <p className="text-sm font-black text-brand-600 dark:text-brand-400">
-                  {formatCfa(p.pricePerNightCfa)} <span className="text-[11px] font-medium text-slate-400">{t.perNight}</span>
-                </p>
-              </div>
-            </Link>
+          {results.map((p, i) => (
+            <PropertyCard key={p.id} property={p} index={i} />
           ))}
         </div>
       )}

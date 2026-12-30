@@ -83,9 +83,9 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all',
+                  'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all',
                   isActive ? 'bg-white/15 text-white shadow-sm' : 'text-brand-100 hover:text-white hover:bg-white/10',
-                  link.highlight && !isActive && 'text-ivory-300 font-bold',
+                  link.highlight && !isActive && 'text-ivory-300 font-semibold',
                 )}
               >
                 {Icon && <Icon className="w-4 h-4" />}
@@ -103,7 +103,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               className={cn(
-                'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all',
+                'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all',
                 menuOpen ? 'bg-white/15 text-white' : 'text-brand-100 hover:text-white hover:bg-white/10',
               )}
             >
@@ -120,7 +120,7 @@ export function SiteHeader() {
                       onClick={() => setCreateAccountOpen((v) => !v)}
                       className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left hover:bg-brand-50 transition-colors"
                     >
-                      <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                         <UserPlus className="w-4 h-4 text-brand-600" />
                         Créer un compte
                       </span>
@@ -131,21 +131,21 @@ export function SiteHeader() {
                         <Link
                           href="/inscription?type=client"
                           onClick={() => setMenuOpen(false)}
-                          className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                          className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
                         >
                           Compte client (voyageur / résident temporaire)
                         </Link>
                         <Link
                           href="/inscription?type=proprietaire"
                           onClick={() => setMenuOpen(false)}
-                          className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                          className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
                         >
                           Compte propriétaire
                         </Link>
                         <Link
                           href="/inscription?type=agence"
                           onClick={() => setMenuOpen(false)}
-                          className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                          className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
                         >
                           Compte agence
                         </Link>
@@ -158,7 +158,7 @@ export function SiteHeader() {
                 <Link
                   href="/abonnement"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-brand-50 transition-colors"
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-brand-50 transition-colors"
                 >
                   <CreditCard className="w-4 h-4 text-brand-600" />
                   Espace Pro
@@ -166,7 +166,7 @@ export function SiteHeader() {
                 <Link
                   href="/questions-frequentes"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-brand-50 transition-colors"
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-brand-50 transition-colors"
                 >
                   <HelpCircle className="w-4 h-4 text-brand-600" />
                   Questions fréquentes
@@ -174,7 +174,7 @@ export function SiteHeader() {
                 <Link
                   href="/nous-contacter"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-brand-50 transition-colors"
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-brand-50 transition-colors"
                 >
                   <Mail className="w-4 h-4 text-brand-600" />
                   Nous contacter
@@ -187,7 +187,7 @@ export function SiteHeader() {
             type="button"
             onClick={toggleLanguage}
             title={language === 'fr' ? 'Switch to English' : 'Passer en français'}
-            className="hidden sm:flex items-center justify-center w-9 h-8 rounded-lg text-xs font-extrabold text-brand-100 hover:text-white hover:bg-white/10 transition-colors"
+            className="hidden sm:flex items-center justify-center w-9 h-8 rounded-lg text-xs font-semibold text-brand-100 hover:text-white hover:bg-white/10 transition-colors"
           >
             {language === 'fr' ? 'EN' : 'FR'}
           </button>
@@ -195,13 +195,13 @@ export function SiteHeader() {
           {user ? (
             <div className="flex items-center gap-2">
               <div className="hidden lg:flex flex-col text-right">
-                <span className="text-xs font-bold text-white truncate max-w-[140px]">
+                <span className="text-xs font-semibold text-white truncate max-w-[140px]">
                   {user.fullName}
                 </span>
                 <span className="text-[10px] text-brand-200 capitalize">{roleLabel(user.role)}</span>
               </div>
 
-              <div className="w-8 h-8 rounded-full bg-white text-brand-800 font-bold text-xs flex items-center justify-center border border-white/30">
+              <div className="w-8 h-8 rounded-full bg-white text-brand-800 font-semibold text-xs flex items-center justify-center border border-white/30">
                 {user.fullName.charAt(0).toUpperCase()}
               </div>
 
@@ -217,7 +217,7 @@ export function SiteHeader() {
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 href="/connexion"
-                className="inline-flex px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white hover:bg-white/10 transition-colors"
+                className="inline-flex px-3.5 py-1.5 rounded-xl text-xs font-medium text-white hover:bg-white/10 transition-colors"
               >
                 Connexion
               </Link>
@@ -247,7 +247,7 @@ export function SiteHeader() {
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                  'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
                   isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-100',
                 )}
               >
@@ -261,34 +261,34 @@ export function SiteHeader() {
 
           {!user && (
             <div className="space-y-1">
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Créer un compte</p>
-              <Link href="/inscription?type=client" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Créer un compte</p>
+              <Link href="/inscription?type=client" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">
                 Compte client (voyageur / résident temporaire)
               </Link>
-              <Link href="/inscription?type=proprietaire" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              <Link href="/inscription?type=proprietaire" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">
                 Compte propriétaire
               </Link>
-              <Link href="/inscription?type=agence" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              <Link href="/inscription?type=agence" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">
                 Compte agence
               </Link>
               <div className="h-px bg-slate-100 my-2" />
             </div>
           )}
 
-          <Link href="/abonnement" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          <Link href="/abonnement" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">
             <CreditCard className="w-4 h-4 text-brand-600" /> Espace Pro
           </Link>
-          <Link href="/questions-frequentes" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          <Link href="/questions-frequentes" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">
             <HelpCircle className="w-4 h-4 text-brand-600" /> Questions fréquentes
           </Link>
-          <Link href="/nous-contacter" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          <Link href="/nous-contacter" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">
             <Mail className="w-4 h-4 text-brand-600" /> Nous contacter
           </Link>
 
           <button
             type="button"
             onClick={toggleLanguage}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 w-full text-left"
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 w-full text-left"
           >
             {language === 'fr' ? 'English' : 'Français'}
           </button>
@@ -298,7 +298,7 @@ export function SiteHeader() {
               <Link
                 href="/connexion"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-center py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700"
+                className="text-center py-2 rounded-xl text-sm font-medium border border-slate-300 text-slate-700"
               >
                 Connexion
               </Link>
@@ -311,7 +311,7 @@ export function SiteHeader() {
                 logout();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-coast-600 hover:bg-coast-50 w-full text-left"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-coast-600 hover:bg-coast-50 w-full text-left"
             >
               <LogOut className="w-4 h-4" /> Se déconnecter
             </button>

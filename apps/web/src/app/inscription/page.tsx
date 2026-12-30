@@ -75,7 +75,7 @@ function InscriptionForm() {
         <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white mx-auto shadow-glow">
           {type === 'agence' ? <Building2 className="w-7 h-7" /> : <Sparkles className="w-7 h-7" />}
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">{title}</h1>
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{title}</h1>
         <p className="text-xs text-slate-500">{subtitle}</p>
       </div>
 
@@ -193,7 +193,7 @@ function InscriptionForm() {
 
         <div className="text-center pt-2 text-xs text-slate-500">
           {t.hasAccount}{' '}
-          <Link href="/connexion" className="font-bold text-brand-600 hover:underline">
+          <Link href="/connexion" className="font-semibold text-brand-600 hover:underline">
             {t.login}
           </Link>
         </div>
