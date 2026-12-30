@@ -110,6 +110,12 @@ export class PropertiesService {
     const propertyRepo = this.dataSource.getRepository(Property);
     const property = await this.getOwnedProperty(id, user);
 
+    if (property.moderatedAt) {
+      throw new ForbiddenException(
+        "Cette annonce a été retirée par l'équipe Alerte Résidence. Contactez-nous pour la faire rétablir.",
+      );
+    }
+
     if (!property.photos || property.photos.length === 0) {
       throw new BadRequestException('Ajoutez au moins une photo avant de publier votre annonce.');
     }
@@ -312,6 +318,24 @@ export class PropertiesService {
   }
 
   /**
+   * Fiche consultée depuis le site : une annonce retirée par l'équipe n'existe plus pour le public.
+   * Seuls son hôte, son agence et l'équipe la voient encore (pour la corriger ou la rétablir).
+   */
+  async findVisibleById(id: string, viewer?: { id: string; role: UserRole; organizationId?: string | null } | null) {
+    const property = await this.dataSource.getRepository(Property).findOne({ where: { id } });
+    if (property?.moderatedAt) {
+      const isOwner = !!viewer && property.ownerId === viewer.id;
+      const isSameAgency =
+        !!viewer && viewer.role === UserRole.AGENCY_STAFF && !!viewer.organizationId && property.organizationId === viewer.organizationId;
+      const isAdmin = viewer?.role === UserRole.ADMIN;
+      if (!isOwner && !isSameAgency && !isAdmin) {
+        throw new NotFoundException('Annonce introuvable.');
+      }
+    }
+    return this.findById(id);
+  }
+
+  /**
    * Les dates sont-elles déjà attribuées à une réservation confirmée de ce bien ?
    * Une demande en attente n'occupe pas les dates : seule l'acceptation par l'hôte les attribue.
    */
@@ -385,6 +409,8 @@ export class PropertiesService {
       description: property.description,
       type: property.type,
       status: property.status,
+      moderatedAt: property.moderatedAt ? property.moderatedAt.toISOString() : null,
+      moderationReason: property.moderatedAt ? property.moderationReason ?? null : null,
       location: {
         latitude: lat,
         longitude: lng,

@@ -226,7 +226,7 @@ function AnnoncesContent() {
                     }`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${p.status === 'published' ? 'bg-brand-500' : 'bg-slate-400'}`} aria-hidden />
-                    {p.status === 'published' ? 'Publiée' : p.status === 'draft' ? 'Brouillon' : 'Suspendue'}
+                    {p.moderatedAt ? "Retirée par l'équipe" : p.status === 'published' ? 'Publiée' : p.status === 'draft' ? 'Brouillon' : 'Suspendue'}
                   </span>
                   {p.isBoosted && (
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/95 text-slate-900 shadow-sm">
@@ -244,6 +244,14 @@ function AnnoncesContent() {
                       <span className="font-semibold tabular-nums">{formatCfa(p.pricePerNightCfa)}</span>{' '}
                       <span className="text-xs text-slate-500">par nuit</span>
                     </p>
+                    {p.moderatedAt && (
+                      <p className="!mt-2.5 px-3 py-2 rounded-xl bg-coast-50 text-[13px] text-coast-800">
+                        {p.moderationReason || "Annonce retirée par l'équipe."}
+                        <Link href="/nous-contacter" className="block mt-0.5 underline underline-offset-2">
+                          Nous contacter
+                        </Link>
+                      </p>
+                    )}
                   </div>
 
                   <div className="mt-auto space-y-2 pt-1">
@@ -253,7 +261,7 @@ function AnnoncesContent() {
                       </Link>
                       <button
                         type="button"
-                        disabled={busyPropertyId === p.id}
+                        disabled={busyPropertyId === p.id || !!p.moderatedAt}
                         onClick={() => togglePublish(p)}
                         className={p.status === 'published' ? 'btn-secondary !px-3 text-[13px]' : 'btn-primary !px-3 text-[13px]'}
                       >
