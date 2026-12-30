@@ -9,12 +9,12 @@ const FAQS = [
   {
     question: 'Quel est le rôle de la plateforme Alerte Résidence ?',
     answer:
-      'Alerte Résidence est une marketplace qui met en relation des voyageurs et résidents temporaires avec des propriétaires et agences proposant des studios, appartements et villas meublés en Côte d\'Ivoire. La plateforme vérifie la disponibilité des annonces, sécurise le paiement du séjour et permet aux propriétaires de gérer leurs annonces et réservations depuis un espace dédié.',
+      'Alerte Résidence est une marketplace qui met en relation des voyageurs et résidents temporaires avec des propriétaires et agences proposant des studios, appartements et villas meublés en Côte d\'Ivoire. La plateforme vérifie la disponibilité des annonces, transmet les demandes de réservation aux hôtes et permet aux propriétaires de gérer leurs annonces et réservations depuis un espace dédié.',
   },
   {
     question: 'En quoi consiste le compte propriétaire et Agence ?',
     answer:
-      'Les comptes Propriétaire et Agence permettent tous les deux de publier des annonces, recevoir et gérer des réservations, et encaisser les paiements par Mobile Money. Ils disposent exactement des mêmes fonctionnalités. La seule différence est réglementaire : la création d\'un compte Agence demande un numéro d\'agrément délivré par le Ministère de la Construction et de l\'Urbanisme, et une agence peut ajouter des membres d\'équipe (à partir de la formule Pro Argent) pour gérer les biens de plusieurs propriétaires tiers.',
+      'Les comptes Propriétaire et Agence permettent tous les deux de publier des annonces, recevoir des demandes de réservation, les accepter ou les refuser, et contacter directement les voyageurs. Ils disposent exactement des mêmes fonctionnalités. La seule différence est réglementaire : la création d\'un compte Agence demande un numéro d\'agrément délivré par le Ministère de la Construction et de l\'Urbanisme, et une agence peut ajouter des membres d\'équipe (à partir de la formule Pro Argent) pour gérer les biens de plusieurs propriétaires tiers.',
   },
   {
     question: 'Comment obtenir un score de confiance ?',

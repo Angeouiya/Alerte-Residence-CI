@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   MapPin,
   Users,
@@ -13,13 +14,15 @@ import {
   Sparkles,
   Check,
   Star,
+  CheckCircle2,
+  Handshake,
 } from 'lucide-react';
 import { useAuth } from '../../../lib/auth/context';
 import { apiRequest } from '../../../lib/auth/api';
 import { formatCfa } from '../../../lib/utils';
 import { useDictionary } from '../../../lib/i18n/context';
 import { logementDictionary } from '../../../lib/i18n/dictionaries/logement';
-import { PaymentMethod } from '@alerte-residence/shared';
+import { ContactCard } from '../../../components/ContactCard';
 
 export default function LogementDetailPage() {
   const params = useParams();
@@ -35,8 +38,8 @@ export default function LogementDetailPage() {
   const [checkInDate, setCheckInDate] = useState('');
   const [checkOutDate, setCheckOutDate] = useState('');
   const [guestsCount, setGuestsCount] = useState(2);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.WAVE);
   const [phoneNumber, setPhoneNumber] = useState(user?.phone || '');
+  const [sentRequest, setSentRequest] = useState<any | null>(null);
 
   const [isBooking, setIsBooking] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -51,6 +54,10 @@ export default function LogementDetailPage() {
       .then(setRatings)
       .catch(() => setRatings(null));
   }, [id]);
+
+  useEffect(() => {
+    if (user?.phone) setPhoneNumber((current) => current || user.phone || '');
+  }, [user?.phone]);
 
   const nightsCount =
     checkInDate && checkOutDate
@@ -75,8 +82,8 @@ export default function LogementDetailPage() {
       return;
     }
 
-    if (paymentMethod !== PaymentMethod.CARD && !phoneNumber) {
-      setErrorMsg('Veuillez renseigner votre numéro Mobile Money.');
+    if (!phoneNumber.trim()) {
+      setErrorMsg('Indiquez votre numéro de téléphone pour que l\'hôte puisse vous contacter.');
       return;
     }
 
@@ -91,16 +98,14 @@ export default function LogementDetailPage() {
           checkInDate,
           checkOutDate,
           guestsCount,
-          paymentMethod,
-          phoneNumber: phoneNumber || undefined,
+          phoneNumber: phoneNumber.trim(),
         }),
       });
 
-      if (res.paymentUrl && typeof window !== 'undefined') {
-        window.location.href = res.paymentUrl;
-      }
+      setSentRequest(res);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Échec de la création de la réservation.');
+      setErrorMsg(err.message || 'Échec de l\'envoi de la demande de réservation.');
+    } finally {
       setIsBooking(false);
     }
   };
@@ -223,96 +228,98 @@ export default function LogementDetailPage() {
             <span className="text-xs text-slate-500">{t.perNight}</span>
           </div>
 
-          {errorMsg && (
-            <div className="p-3 rounded-xl bg-coast-50 text-coast-800 border border-coast-200 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-coast-500 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="label-text">{t.checkIn}</label>
-              <input type="date" value={checkInDate} onChange={(e) => setCheckInDate(e.target.value)} className="input-field" />
-            </div>
-            <div>
-              <label className="label-text">{t.checkOut}</label>
-              <input type="date" value={checkOutDate} onChange={(e) => setCheckOutDate(e.target.value)} className="input-field" />
-            </div>
-          </div>
-
-          <div>
-            <label className="label-text">{t.guests}</label>
-            <input
-              type="number"
-              min={1}
-              max={property.maxGuests}
-              value={guestsCount}
-              onChange={(e) => setGuestsCount(parseInt(e.target.value, 10) || 1)}
-              className="input-field"
-            />
-          </div>
-
-          <div>
-            <label className="label-text">{t.paymentMethod}</label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {[
-                { id: PaymentMethod.WAVE, label: 'Wave' },
-                { id: PaymentMethod.ORANGE_MONEY, label: 'Orange' },
-                { id: PaymentMethod.MTN_MOMO, label: 'MTN' },
-                { id: PaymentMethod.MOOV_MONEY, label: 'Moov' },
-                { id: PaymentMethod.CARD, label: 'Carte' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setPaymentMethod(m.id)}
-                  className={`p-2 rounded-lg border text-[11px] font-bold transition-all ${
-                    paymentMethod === m.id ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-50/40 dark:bg-brand-950/40' : 'border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {paymentMethod !== PaymentMethod.CARD && (
-            <div>
-              <label className="label-text">{t.mobileMoneyNumber}</label>
-              <input
-                type="text"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="Ex: 0701020304"
-                className="input-field"
-              />
-            </div>
-          )}
-
-          {nightsCount > 0 && (
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1 text-xs">
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                <span>{formatCfa(property.pricePerNightCfa)} × {nightsCount} {t.nights}</span>
-                <span>{formatCfa(property.pricePerNightCfa * nightsCount)}</span>
+          {sentRequest ? (
+            <div className="space-y-3">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">{t.requestSentTitle}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{t.requestSentText}</p>
+                </div>
               </div>
-              {property.cleaningFeeCfa > 0 && (
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>{t.cleaningFee}</span>
-                  <span>{formatCfa(property.cleaningFeeCfa)}</span>
+              <ContactCard title={t.hostContact} contact={sentRequest.host} />
+              <div className="text-xs text-slate-600 dark:text-slate-400 flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+                <span>{t.estimatedTotal}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{formatCfa(sentRequest.totalAmountCfa)}</span>
+              </div>
+              <Link href="/mes-reservations" className="btn-primary w-full py-2.5 text-sm">
+                {t.seeMyRequests}
+              </Link>
+            </div>
+          ) : (
+            <>
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-coast-50 text-coast-800 border border-coast-200 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-coast-500 shrink-0" />
+                  <span>{errorMsg}</span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1">
-                <span>{t.total}</span>
-                <span>{formatCfa(totalAmount)}</span>
-              </div>
-            </div>
-          )}
 
-          <button type="button" onClick={handleBook} disabled={isBooking} className="btn-accent w-full py-3 text-sm">
-            {isBooking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {isBooking ? t.booking : t.bookNow}
-          </button>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="label-text">{t.checkIn}</label>
+                  <input type="date" value={checkInDate} onChange={(e) => setCheckInDate(e.target.value)} className="input-field" />
+                </div>
+                <div>
+                  <label className="label-text">{t.checkOut}</label>
+                  <input type="date" value={checkOutDate} onChange={(e) => setCheckOutDate(e.target.value)} className="input-field" />
+                </div>
+              </div>
+
+              <div>
+                <label className="label-text">{t.guests}</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={property.maxGuests}
+                  value={guestsCount}
+                  onChange={(e) => setGuestsCount(parseInt(e.target.value, 10) || 1)}
+                  className="input-field"
+                />
+              </div>
+
+              <div>
+                <label className="label-text">{t.contactPhone}</label>
+                <input
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="Ex: 0701020304"
+                  className="input-field"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">{t.contactPhoneHint}</p>
+              </div>
+
+              {nightsCount > 0 && (
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1 text-xs">
+                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                    <span>{formatCfa(property.pricePerNightCfa)} × {nightsCount} {t.nights}</span>
+                    <span>{formatCfa(property.pricePerNightCfa * nightsCount)}</span>
+                  </div>
+                  {property.cleaningFeeCfa > 0 && (
+                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                      <span>{t.cleaningFee}</span>
+                      <span>{formatCfa(property.cleaningFeeCfa)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between font-bold text-slate-900 dark:text-white pt-1">
+                    <span>{t.estimatedTotal}</span>
+                    <span>{formatCfa(totalAmount)}</span>
+                  </div>
+                </div>
+              )}
+
+              <button type="button" onClick={handleBook} disabled={isBooking} className="btn-accent w-full py-3 text-sm">
+                {isBooking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {isBooking ? t.booking : t.bookNow}
+              </button>
+
+              <p className="text-[11px] text-slate-500 flex items-start gap-1.5">
+                <Handshake className="w-3.5 h-3.5 shrink-0 mt-0.5 text-brand-600" />
+                <span>{t.noOnlinePayment}</span>
+              </p>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -17,6 +17,7 @@ function RetourContent() {
   const amount = parseInt(searchParams?.get('amount') || '25000', 10);
   const plan = searchParams?.get('plan') || 'syndic_residence';
   const isMock = searchParams?.get('mock') === '1';
+  const isBoost = searchParams?.get('type') === 'boost';
 
   const [simulating, setSimulating] = useState(false);
   const [resultStatus, setResultStatus] = useState<'pending' | 'success' | 'failed'>('pending');
@@ -38,7 +39,9 @@ function RetourContent() {
       setResultStatus(success ? 'success' : 'failed');
       setMsg(
         success
-          ? 'Paiement simulé avec succès ! Votre abonnement est immédiatement actif.'
+          ? isBoost
+            ? 'Paiement simulé avec succès ! Votre annonce est maintenant mise en avant.'
+            : 'Paiement simulé avec succès ! Votre abonnement est immédiatement actif.'
           : 'Paiement simulé comme refusé / annulé.',
       );
     } catch (err: any) {
@@ -114,8 +117,8 @@ function RetourContent() {
       )}
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-        <Link href="/tableau-de-bord" className="btn-primary w-full sm:w-auto">
-          Accéder au tableau de bord
+        <Link href={isBoost ? '/proprietaire/annonces' : '/tableau-de-bord'} className="btn-primary w-full sm:w-auto">
+          {isBoost ? 'Retour à mes annonces' : 'Accéder au tableau de bord'}
           <ArrowRight className="w-4 h-4" />
         </Link>
         <Link href="/" className="btn-secondary w-full sm:w-auto">

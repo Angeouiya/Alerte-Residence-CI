@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { Property, PropertyPhoto, Booking, PropertyBoost } from '../../database/entities';
 import {
   CreatePropertyDto,
@@ -19,7 +19,6 @@ import { StorageService } from '../storage/storage.service';
 import { PlanService } from '../../common/services/plan.service';
 import { PaymentsService } from '../payments/payments.service';
 import { EmailService } from '../email/email.service';
-import { getPaymentHoldCutoff } from '../../common/services/booking-hold';
 
 @Injectable()
 export class PropertiesService {
@@ -248,17 +247,18 @@ export class PropertiesService {
       }
     }
 
-    // Exclusion des biens indisponibles sur la période demandée
+    // Exclusion des biens indisponibles sur la période demandée. Seule une réservation acceptée par
+    // l'hôte occupe les dates : une simple demande en attente ne bloque pas le calendrier.
     if (filters.checkIn && filters.checkOut) {
       query.andWhere(
         `NOT EXISTS (
           SELECT 1 FROM bookings b
           WHERE b."propertyId" = p.id
-          AND (b.status = 'confirmed' OR (b.status = 'pending_payment' AND b."createdAt" > :holdCutoff))
+          AND b.status = 'confirmed'
           AND b."checkInDate" < :checkOut
           AND b."checkOutDate" > :checkIn
         )`,
-        { checkIn: filters.checkIn, checkOut: filters.checkOut, holdCutoff: getPaymentHoldCutoff() },
+        { checkIn: filters.checkIn, checkOut: filters.checkOut },
       );
     }
 
@@ -307,24 +307,21 @@ export class PropertiesService {
   }
 
   /**
-   * Vérifie le chevauchement de dates sur un bien pour une plage donnée (utilisé par la réservation).
-   * Une réservation en attente de paiement ne retient les dates que pendant le délai de paiement.
+   * Les dates sont-elles déjà attribuées à une réservation confirmée de ce bien ?
+   * Une demande en attente n'occupe pas les dates : seule l'acceptation par l'hôte les attribue.
    */
   async hasOverlappingBooking(
     propertyId: string,
     checkInDate: string,
     checkOutDate: string,
     excludeBookingId?: string,
+    manager?: EntityManager,
   ): Promise<boolean> {
-    const bookingRepo = this.dataSource.getRepository(Booking);
+    const bookingRepo = (manager ?? this.dataSource).getRepository(Booking);
     const query = bookingRepo
       .createQueryBuilder('b')
       .where('b.propertyId = :propertyId', { propertyId })
-      .andWhere('(b.status = :confirmed OR (b.status = :pending AND b.createdAt > :holdCutoff))', {
-        confirmed: BookingStatus.CONFIRMED,
-        pending: BookingStatus.PENDING_PAYMENT,
-        holdCutoff: getPaymentHoldCutoff(),
-      })
+      .andWhere('b.status = :confirmed', { confirmed: BookingStatus.CONFIRMED })
       .andWhere('b.checkInDate < :checkOutDate', { checkOutDate })
       .andWhere('b.checkOutDate > :checkInDate', { checkInDate });
 

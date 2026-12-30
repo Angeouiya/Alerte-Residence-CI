@@ -21,7 +21,7 @@ export function SiteFooter() {
               Trouvez, comparez et réservez en toute confiance votre séjour idéal en Côte d&apos;Ivoire.
             </p>
             <p className="text-[11px] text-brand-600 dark:text-brand-400 font-semibold flex items-center gap-1">
-              <CheckCircle className="w-3.5 h-3.5" /> Disponibilité vérifiée &amp; paiement sécurisé.
+              <CheckCircle className="w-3.5 h-3.5" /> Disponibilité vérifiée &amp; contact direct avec l&apos;hôte.
             </p>
           </div>
 

@@ -9,27 +9,26 @@ import {
   CreatePropertySchema,
   CreateBookingSchema,
   PropertyType,
-  PaymentMethod,
 } from '../index';
 
 describe('Shared Package Logic', () => {
   describe('Booking State Machine', () => {
     it('allows valid transitions according to workflow rules', () => {
-      const res1 = isValidBookingStatusTransition(BookingStatus.PENDING_PAYMENT, BookingStatus.CONFIRMED, UserRole.OWNER);
+      const res1 = isValidBookingStatusTransition(BookingStatus.PENDING, BookingStatus.CONFIRMED, UserRole.OWNER);
       expect(res1.valid).toBe(true);
 
       const res2 = isValidBookingStatusTransition(BookingStatus.CONFIRMED, BookingStatus.COMPLETED, UserRole.OWNER);
       expect(res2.valid).toBe(true);
 
-      const res3 = isValidBookingStatusTransition(BookingStatus.PENDING_PAYMENT, BookingStatus.CANCELLED, UserRole.TRAVELER);
+      const res3 = isValidBookingStatusTransition(BookingStatus.PENDING, BookingStatus.CANCELLED, UserRole.TRAVELER);
       expect(res3.valid).toBe(true);
     });
 
     it('rejects invalid transitions or unauthorized roles', () => {
-      const invalidTransition = isValidBookingStatusTransition(BookingStatus.PENDING_PAYMENT, BookingStatus.COMPLETED, UserRole.OWNER);
+      const invalidTransition = isValidBookingStatusTransition(BookingStatus.PENDING, BookingStatus.COMPLETED, UserRole.OWNER);
       expect(invalidTransition.valid).toBe(false);
 
-      const unauthorized = isValidBookingStatusTransition(BookingStatus.PENDING_PAYMENT, BookingStatus.CONFIRMED, UserRole.TRAVELER);
+      const unauthorized = isValidBookingStatusTransition(BookingStatus.PENDING, BookingStatus.CONFIRMED, UserRole.TRAVELER);
       expect(unauthorized.valid).toBe(false);
     });
 
@@ -102,7 +101,6 @@ describe('Shared Package Logic', () => {
         checkInDate: '2026-10-01',
         checkOutDate: '2026-10-05',
         guestsCount: 2,
-        paymentMethod: PaymentMethod.MOCK,
       });
       expect(result.success).toBe(true);
     });
@@ -113,7 +111,6 @@ describe('Shared Package Logic', () => {
         checkInDate: '2026-10-05',
         checkOutDate: '2026-10-01',
         guestsCount: 2,
-        paymentMethod: PaymentMethod.MOCK,
       });
       expect(result.success).toBe(false);
     });

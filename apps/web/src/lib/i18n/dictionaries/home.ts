@@ -2,13 +2,13 @@ export const homeDictionary = {
   fr: {
     heroTitle1: 'Trouvez, comparez et réservez',
     heroTitle2: 'votre séjour idéal.',
-    heroSubtitle: 'Studio, appartements et villas meublés partout en Côte d\'Ivoire avec disponibilité vérifiée et réservation sécurisée.',
+    heroSubtitle: 'Studio, appartements et villas meublés partout en Côte d\'Ivoire avec disponibilité vérifiée et mise en relation directe avec l\'hôte.',
     allCommunes: 'Toutes les communes',
     guests: 'voyageur(s)',
     search: 'Rechercher',
     valueProps: [
       { title: 'Disponibilité vérifiée', desc: 'Chaque annonce est vérifiée, sans mauvaise surprise à l\'arrivée.' },
-      { title: 'Paiement sécurisé', desc: 'Wave, Orange Money, MTN MoMo, Moov Money ou carte bancaire.' },
+      { title: 'Contact direct avec l\'hôte', desc: 'Envoyez votre demande, échangez vos coordonnées et réglez le séjour directement avec l\'hôte.' },
       { title: 'Propriétaires vérifiés', desc: 'Un Score de Confiance pour choisir votre hôte en toute sérénité.' },
     ],
     featuredTitle: 'Annonces à la une',
@@ -19,13 +19,13 @@ export const homeDictionary = {
   en: {
     heroTitle1: 'Find, compare and book',
     heroTitle2: 'your ideal stay.',
-    heroSubtitle: 'Studios, apartments and furnished villas across Côte d\'Ivoire with verified availability and secure booking.',
+    heroSubtitle: 'Studios, apartments and furnished villas across Côte d\'Ivoire with verified availability and direct contact with the host.',
     allCommunes: 'All communes',
     guests: 'guest(s)',
     search: 'Search',
     valueProps: [
       { title: 'Verified availability', desc: 'Every listing is verified, no bad surprises on arrival.' },
-      { title: 'Secure payment', desc: 'Wave, Orange Money, MTN MoMo, Moov Money or card.' },
+      { title: 'Direct contact with the host', desc: 'Send your request, exchange contact details and pay for the stay directly with the host.' },
       { title: 'Verified hosts', desc: 'A Trust Score to choose your host with confidence.' },
     ],
     featuredTitle: 'Featured listings',

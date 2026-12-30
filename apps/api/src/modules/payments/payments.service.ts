@@ -1,13 +1,12 @@
 import { Injectable, Logger, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Payment, Subscription, User, Organization, Booking, Notification, PropertyBoost } from '../../database/entities';
+import { Payment, Subscription, User, Organization, Notification, PropertyBoost } from '../../database/entities';
 import {
   CreateSubscriptionDto,
   SubscriptionPlan,
   SubscriptionStatus,
   PaymentMethod,
   PaymentStatus,
-  BookingStatus,
   UserRole,
   AgencyRole,
   BoostStatus,
@@ -17,7 +16,6 @@ import { CinetPayGateway } from './gateways/cinetpay.gateway';
 import { MockGateway } from './gateways/mock.gateway';
 import { PaymentGateway } from './payment-gateway.interface';
 import { AuditService } from '../audit/audit.service';
-import { getPaymentHoldCutoff, PAYMENT_HOLD_EXPIRED_REASON } from '../../common/services/booking-hold';
 
 @Injectable()
 export class PaymentsService {
@@ -132,51 +130,6 @@ export class PaymentsService {
     };
   }
 
-  async createBookingCheckout(booking: Booking, paymentMethod: PaymentMethod, phoneNumber: string | undefined, user: any) {
-    this.assertPaymentsAvailable();
-    const payRepo = this.dataSource.getRepository(Payment);
-    const transactionRef = `ARCI_BK_${Date.now()}_${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-
-    await payRepo.save(
-      payRepo.create({
-        bookingId: booking.id,
-        amountCfa: booking.totalAmountCfa,
-        paymentMethod,
-        status: PaymentStatus.PENDING,
-        transactionReference: transactionRef,
-        phoneNumber: phoneNumber || user.phone,
-      }),
-    );
-
-    const returnUrl = process.env.PAYMENT_RETURN_URL
-      ? process.env.PAYMENT_RETURN_URL.replace('/abonnement/retour', '/reservation/retour')
-      : 'http://localhost:3000/reservation/retour';
-    const notifyUrl = process.env.PAYMENT_NOTIFY_URL || 'http://localhost:3001/payments/webhook/cinetpay';
-
-    const session = await this.gateway.initiatePayment({
-      transactionReference: transactionRef,
-      amountCfa: booking.totalAmountCfa,
-      description: `Réservation Alerte Résidence CI — ${booking.nightsCount} nuit(s)`,
-      customerName: user.fullName,
-      customerEmail: user.email,
-      customerPhone: phoneNumber || user.phone,
-      paymentMethod,
-      returnUrl,
-      notifyUrl,
-      metadata: {
-        bookingId: booking.id,
-        userId: user.id,
-      },
-    });
-
-    return {
-      bookingId: booking.id,
-      transactionReference: transactionRef,
-      amountCfa: booking.totalAmountCfa,
-      paymentUrl: session.paymentUrl,
-    };
-  }
-
   async createBoostCheckout(boost: PropertyBoost, propertyTitle: string, paymentMethod: PaymentMethod, phoneNumber: string | undefined, user: any) {
     this.assertPaymentsAvailable();
     const payRepo = this.dataSource.getRepository(Payment);
@@ -193,9 +146,7 @@ export class PaymentsService {
       }),
     );
 
-    const returnUrl = process.env.PAYMENT_RETURN_URL
-      ? process.env.PAYMENT_RETURN_URL.replace('/abonnement/retour', '/reservation/retour')
-      : 'http://localhost:3000/reservation/retour';
+    const returnUrl = `${process.env.PAYMENT_RETURN_URL || 'http://localhost:3000/abonnement/retour'}?type=boost`;
     const notifyUrl = process.env.PAYMENT_NOTIFY_URL || 'http://localhost:3001/payments/webhook/cinetpay';
 
     const session = await this.gateway.initiatePayment({
@@ -222,7 +173,6 @@ export class PaymentsService {
   async handleWebhook(headers: Record<string, any>, body: Record<string, any>) {
     const payRepo = this.dataSource.getRepository(Payment);
     const subRepo = this.dataSource.getRepository(Subscription);
-    const bookingRepo = this.dataSource.getRepository(Booking);
     const boostRepo = this.dataSource.getRepository(PropertyBoost);
     const userRepo = this.dataSource.getRepository(User);
     const orgRepo = this.dataSource.getRepository(Organization);
@@ -241,7 +191,7 @@ export class PaymentsService {
 
     const payment = await payRepo.findOne({
       where: { transactionReference: verification.transactionReference },
-      relations: ['subscription', 'booking', 'booking.property', 'boost'],
+      relations: ['subscription', 'boost'],
     });
 
     if (!payment) {
@@ -256,88 +206,10 @@ export class PaymentsService {
     payment.rawGatewayResponse = verification.rawPayload || body;
     await payRepo.save(payment);
 
+    // Le séjour ne se paie plus en ligne (il se règle entre le voyageur et l'hôte) : un ancien
+    // paiement de séjour encore en circulation est enregistré, mais ne modifie aucune réservation.
     if (payment.bookingId) {
-      const booking = payment.booking;
-      if (!booking) return { status: 'ok' };
-
-      if (verification.status === PaymentStatus.SUCCESS) {
-        // Un paiement confirme une réservation dont les dates sont encore retenues. Passé le délai de
-        // paiement (réservation expirée, annulée ou non par la tâche planifiée), il ne la confirme que
-        // si personne n'a repris les dates ; sinon elle reste annulée et le paiement est à rembourser.
-        const isPending = booking.status === BookingStatus.PENDING_PAYMENT;
-        const holdExpired = booking.createdAt <= getPaymentHoldCutoff();
-        const expired =
-          (isPending && holdExpired) ||
-          (booking.status === BookingStatus.CANCELLED && booking.cancellationReason === PAYMENT_HOLD_EXPIRED_REASON);
-        const canConfirm = (isPending && !holdExpired) || (expired && !(await this.hasConflictingBooking(booking)));
-
-        if (!canConfirm) {
-          if (isPending) {
-            booking.status = BookingStatus.CANCELLED;
-            booking.cancellationReason = PAYMENT_HOLD_EXPIRED_REASON;
-            await bookingRepo.save(booking);
-          }
-          this.logger.error(
-            `Paiement ${payment.transactionReference} reçu pour la réservation ${booking.id} qui ne peut plus être confirmée (statut "${booking.status}") : à rembourser.`,
-          );
-          await this.auditService.log({
-            action: 'BOOKING_PAYMENT_NEEDS_REFUND',
-            entityName: 'Booking',
-            entityId: booking.id,
-            userId: booking.guestUserId,
-            details: {
-              amountCfa: payment.amountCfa,
-              transactionReference: payment.transactionReference,
-              bookingStatus: booking.status,
-            },
-          });
-          return { status: 'processed', paymentStatus: payment.status };
-        }
-
-        booking.status = BookingStatus.CONFIRMED;
-        booking.cancellationReason = null;
-        await bookingRepo.save(booking);
-
-        const ownerId = booking.property?.ownerId;
-        if (ownerId) {
-          await notifRepo.save(
-            notifRepo.create({
-              userId: ownerId,
-              title: 'Nouvelle réservation confirmée !',
-              content: `Une réservation du ${booking.checkInDate} au ${booking.checkOutDate} vient d'être payée et confirmée.`,
-              type: 'success',
-              link: '/proprietaire/annonces',
-            }),
-          );
-        }
-
-        await this.auditService.log({
-          action: 'BOOKING_PAYMENT_SUCCESS',
-          entityName: 'Booking',
-          entityId: booking.id,
-          userId: booking.guestUserId,
-          details: {
-            amountCfa: payment.amountCfa,
-            transactionReference: payment.transactionReference,
-          },
-        });
-      } else if (verification.status === PaymentStatus.FAILED && booking.status === BookingStatus.PENDING_PAYMENT) {
-        booking.status = BookingStatus.CANCELLED;
-        booking.cancellationReason = 'Échec du paiement';
-        await bookingRepo.save(booking);
-
-        await this.auditService.log({
-          action: 'BOOKING_PAYMENT_FAILED',
-          entityName: 'Booking',
-          entityId: booking.id,
-          userId: booking.guestUserId,
-          details: {
-            errorMessage: verification.errorMessage,
-            transactionReference: payment.transactionReference,
-          },
-        });
-      }
-
+      this.logger.warn(`Paiement de séjour hérité ${payment.transactionReference} reçu : aucune réservation modifiée.`);
       return { status: 'processed', paymentStatus: payment.status };
     }
 
@@ -433,25 +305,6 @@ export class PaymentsService {
     }
 
     return { status: 'processed', paymentStatus: payment.status };
-  }
-
-  /** Une autre réservation active occupe-t-elle déjà les dates de celle-ci ? */
-  private async hasConflictingBooking(booking: Booking): Promise<boolean> {
-    const conflict = await this.dataSource
-      .getRepository(Booking)
-      .createQueryBuilder('b')
-      .where('b.propertyId = :propertyId', { propertyId: booking.propertyId })
-      .andWhere('b.id != :id', { id: booking.id })
-      .andWhere('(b.status = :confirmed OR (b.status = :pending AND b.createdAt > :holdCutoff))', {
-        confirmed: BookingStatus.CONFIRMED,
-        pending: BookingStatus.PENDING_PAYMENT,
-        holdCutoff: getPaymentHoldCutoff(),
-      })
-      .andWhere('b.checkInDate < :checkOutDate', { checkOutDate: booking.checkOutDate })
-      .andWhere('b.checkOutDate > :checkInDate', { checkInDate: booking.checkInDate })
-      .getOne();
-
-    return !!conflict;
   }
 
   async simulateMockPayment(transactionReference: string, success: boolean) {

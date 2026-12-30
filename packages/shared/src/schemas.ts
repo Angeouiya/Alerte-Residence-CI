@@ -65,15 +65,15 @@ export const SearchPropertiesQuerySchema = z.object({
 
 export type SearchPropertiesQueryDto = z.infer<typeof SearchPropertiesQuerySchema>;
 
-// Réservation (Voyageur)
+// Demande de réservation (Voyageur). Aucun paiement en ligne : le séjour se règle avec l'hôte.
 export const CreateBookingSchema = z.object({
   clientId: z.string().uuid('Identifiant client UUID v4 invalide').optional(),
   propertyId: z.string().uuid('Identifiant de bien invalide'),
   checkInDate: z.string().refine((v) => !isNaN(Date.parse(v)), 'Date d\'arrivée invalide'),
   checkOutDate: z.string().refine((v) => !isNaN(Date.parse(v)), 'Date de départ invalide'),
   guestsCount: z.number().int().min(1).max(50),
-  paymentMethod: z.nativeEnum(PaymentMethod),
-  phoneNumber: z.string().regex(/^(\+225|00225)?[0-9]{10}$/, 'Numéro de paiement requis').optional(),
+  // Numéro auquel l'hôte peut joindre le voyageur pour cette demande.
+  phoneNumber: z.string().regex(/^(\+225|00225)?[0-9]{10}$/, 'Numéro de téléphone ivoirien invalide (ex: 0701020304 ou +2250701020304)').optional(),
 }).refine((data) => Date.parse(data.checkOutDate) > Date.parse(data.checkInDate), {
   message: 'La date de départ doit être postérieure à la date d\'arrivée',
   path: ['checkOutDate'],

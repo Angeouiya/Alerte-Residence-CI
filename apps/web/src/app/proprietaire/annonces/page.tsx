@@ -22,6 +22,7 @@ import {
 import { RequireAuth } from '../../../components/RequireAuth';
 import { BookingStatusBadge } from '../../../components/BookingStatusBadge';
 import { BookingChat } from '../../../components/BookingChat';
+import { ContactCard } from '../../../components/ContactCard';
 import { PublishDeclarationModal } from '../../../components/PublishDeclarationModal';
 import { useAuth } from '../../../lib/auth/context';
 import { apiRequest } from '../../../lib/auth/api';
@@ -299,9 +300,14 @@ function AnnoncesContent() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Réservations reçues ({bookings.length})</h2>
+        <div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">Demandes et réservations reçues ({bookings.length})</h2>
+          <p className="text-[11px] text-slate-500">
+            Acceptez ou refusez chaque demande, puis contactez le voyageur : le séjour se règle directement entre vous.
+          </p>
+        </div>
         {bookings.length === 0 ? (
-          <div className="glass-card p-8 text-center text-sm text-slate-500">Aucune réservation pour le moment.</div>
+          <div className="glass-card p-8 text-center text-sm text-slate-500">Aucune demande pour le moment.</div>
         ) : (
           <div className="space-y-3">
             {bookings.map((b) => (
@@ -318,6 +324,28 @@ function AnnoncesContent() {
                   </div>
                   <div className="text-right space-y-2">
                     <p className="font-black text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
+                    {b.status === BookingStatus.PENDING && (
+                      <div className="flex gap-1.5 justify-end">
+                        <button
+                          type="button"
+                          disabled={busyBookingId === b.id}
+                          onClick={() => respondToBooking(b.id, BookingStatus.CONFIRMED)}
+                          className="btn-primary text-[11px] py-1.5 px-2.5"
+                          title="Accepter la demande de réservation"
+                        >
+                          <Check className="w-3.5 h-3.5" /> Accepter
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyBookingId === b.id}
+                          onClick={() => respondToBooking(b.id, BookingStatus.REJECTED)}
+                          className="btn-secondary text-[11px] py-1.5 px-2.5 text-coast-600"
+                          title="Refuser la demande de réservation"
+                        >
+                          <X className="w-3.5 h-3.5" /> Refuser
+                        </button>
+                      </div>
+                    )}
                     {b.status === BookingStatus.CONFIRMED && (
                       <div className="flex gap-1.5 justify-end">
                         <button
@@ -342,6 +370,8 @@ function AnnoncesContent() {
                     )}
                   </div>
                 </div>
+
+                <ContactCard title="Contacter le voyageur" contact={b.guest} />
 
                 <BookingChat bookingId={b.id} />
               </div>

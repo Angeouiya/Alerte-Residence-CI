@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, MapPin, Loader2, BedDouble, Star } from 'lucide-react';
+import { CalendarCheck, MapPin, Loader2, BedDouble, Star, X } from 'lucide-react';
 import { RequireAuth } from '../../components/RequireAuth';
 import { BookingStatusBadge } from '../../components/BookingStatusBadge';
 import { BookingChat } from '../../components/BookingChat';
+import { ContactCard } from '../../components/ContactCard';
 import { apiRequest } from '../../lib/auth/api';
 import { formatCfa, formatDateOnlyFr } from '../../lib/utils';
 import { BookingStatus } from '@alerte-residence/shared';
@@ -74,12 +75,34 @@ export default function MesReservationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [ratedBookingIds, setRatedBookingIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
+  const [busyBookingId, setBusyBookingId] = useState<string | null>(null);
+
+  const load = () => {
     apiRequest('/bookings/mine')
       .then(setBookings)
       .catch(() => setBookings([]))
       .finally(() => setIsLoading(false));
+  };
+
+  useEffect(() => {
+    load();
   }, []);
+
+  const cancelBooking = async (bookingId: string) => {
+    if (!window.confirm('Annuler cette réservation ?')) return;
+    setBusyBookingId(bookingId);
+    try {
+      await apiRequest(`/bookings/${bookingId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: BookingStatus.CANCELLED }),
+      });
+      load();
+    } catch (err: any) {
+      alert(err.message || 'Annulation impossible.');
+    } finally {
+      setBusyBookingId(null);
+    }
+  };
 
   return (
     <RequireAuth>
@@ -90,7 +113,9 @@ export default function MesReservationsPage() {
           </div>
           <div>
             <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">Mes réservations</h1>
-            <p className="text-xs text-slate-500">Historique et suivi de vos séjours réservés</p>
+            <p className="text-xs text-slate-500">
+              Vos demandes et séjours. L&apos;hôte accepte ou refuse chaque demande ; le séjour se règle directement avec lui.
+            </p>
           </div>
         </div>
 
@@ -133,10 +158,33 @@ export default function MesReservationsPage() {
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <p className="font-black text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
+                  <div className="text-right space-y-2">
+                    <div>
+                      <p className="font-black text-brand-600 dark:text-brand-400">{formatCfa(b.totalAmountCfa)}</p>
+                      <p className="text-[10px] text-slate-500">à régler avec l&apos;hôte</p>
+                    </div>
+                    {(b.status === BookingStatus.PENDING || b.status === BookingStatus.CONFIRMED) && (
+                      <button
+                        type="button"
+                        disabled={busyBookingId === b.id}
+                        onClick={() => cancelBooking(b.id)}
+                        className="btn-secondary text-[11px] py-1.5 px-2.5 text-coast-600"
+                      >
+                        <X className="w-3.5 h-3.5" /> Annuler
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {b.status === BookingStatus.PENDING && (
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                    En attente de la réponse de l&apos;hôte. Vous pouvez le contacter directement.
+                  </p>
+                )}
+                {b.cancellationReason && (b.status === BookingStatus.CANCELLED || b.status === BookingStatus.REJECTED) && (
+                  <p className="text-[11px] text-slate-500">Motif : {b.cancellationReason}</p>
+                )}
+                <ContactCard title="Contacter l'hôte" contact={b.host} />
 
                 <BookingChat bookingId={b.id} />
 

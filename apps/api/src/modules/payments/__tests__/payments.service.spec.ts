@@ -114,7 +114,7 @@ describe('MockGateway — statut du paiement simulé', () => {
   });
 });
 
-describe('PaymentsService.handleWebhook — paiement d\'une réservation', () => {
+describe('PaymentsService.handleWebhook — ancien paiement de séjour', () => {
   afterEach(() => {
     for (const k of ENV_KEYS) {
       if (savedEnv[k] === undefined) delete process.env[k];
@@ -122,81 +122,25 @@ describe('PaymentsService.handleWebhook — paiement d\'une réservation', () =>
     }
   });
 
-  const minutesAgo = (m: number) => new Date(Date.now() - m * 60 * 1000);
-
-  function buildWithBooking(booking: any, conflictingBooking: any = null) {
+  it('enregistre le paiement sans modifier de réservation ni d\'abonnement (le séjour ne se paie plus en ligne)', async () => {
     for (const k of ENV_KEYS) delete process.env[k];
     process.env.PAYMENT_DRIVER = 'mock';
 
-    const payment = { id: 'pay-1', bookingId: booking.id, booking, amountCfa: 54000, transactionReference: 'ARCI_BK_X' };
-    const conflictQuery: any = {
-      where: () => conflictQuery,
-      andWhere: () => conflictQuery,
-      getOne: vi.fn().mockResolvedValue(conflictingBooking),
-    };
-    const repo = {
-      findOne: vi.fn().mockResolvedValue(payment),
-      save: vi.fn(async (e: any) => e),
-      create: (e: any) => e,
-      createQueryBuilder: () => conflictQuery,
-    };
+    const payment: any = { id: 'pay-1', bookingId: 'booking-1', transactionReference: 'ARCI_BK_X' };
+    const save = vi.fn(async (e: any) => e);
+    const repo = { findOne: vi.fn().mockResolvedValue(payment), save };
     const audit = { log: vi.fn() };
     const service = new PaymentsService({ getRepository: () => repo } as any, new CinetPayGateway(), new MockGateway(), audit as any);
-    return { service, audit, conflictQuery };
-  }
 
-  const booking = (overrides: any = {}) => ({
-    id: 'booking-1',
-    propertyId: 'prop-1',
-    guestUserId: 'guest-1',
-    checkInDate: '2027-06-10',
-    checkOutDate: '2027-06-12',
-    status: 'pending_payment',
-    cancellationReason: null,
-    createdAt: minutesAgo(5),
-    property: { ownerId: 'host-1' },
-    ...overrides,
+    const res = await service.handleWebhook({}, { transactionReference: 'ARCI_BK_X', status: 'ACCEPTED' });
+
+    expect(res).toEqual({ status: 'processed', paymentStatus: 'success' });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(payment);
+    expect(audit.log).not.toHaveBeenCalled();
   });
 
-  const pay = (service: PaymentsService, status = 'ACCEPTED') =>
-    service.handleWebhook({}, { transactionReference: 'ARCI_BK_X', status, cpm_trans_status: status });
-
-  it('confirme une réservation payée dans le délai', async () => {
-    const b = booking();
-    const { service, conflictQuery } = buildWithBooking(b);
-    await pay(service);
-    expect(b.status).toBe('confirmed');
-    expect(conflictQuery.getOne).not.toHaveBeenCalled();
-  });
-
-  it('ne crée pas de double réservation : paiement tardif alors que les dates ont été reprises', async () => {
-    const b = booking({ createdAt: minutesAgo(120) });
-    const { service, audit } = buildWithBooking(b, { id: 'booking-2' });
-    await pay(service);
-    expect(b.status).toBe('cancelled');
-    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: 'BOOKING_PAYMENT_NEEDS_REFUND' }));
-  });
-
-  it('confirme un paiement tardif si les dates sont restées libres, même après annulation automatique', async () => {
-    const b = booking({ createdAt: minutesAgo(120), status: 'cancelled', cancellationReason: 'Délai de paiement dépassé' });
-    const { service } = buildWithBooking(b, null);
-    await pay(service);
-    expect(b.status).toBe('confirmed');
-    expect(b.cancellationReason).toBeNull();
-  });
-
-  it('ne réactive pas une réservation annulée par le voyageur ou l\'hôte', async () => {
-    const b = booking({ status: 'cancelled', cancellationReason: 'Changement de programme' });
-    const { service, audit } = buildWithBooking(b, null);
-    await pay(service);
-    expect(b.status).toBe('cancelled');
-    expect(audit.log).toHaveBeenCalledWith(expect.objectContaining({ action: 'BOOKING_PAYMENT_NEEDS_REFUND' }));
-  });
-
-  it('n\'annule pas une réservation déjà confirmée si un refus est rejoué', async () => {
-    const b = booking({ status: 'confirmed' });
-    const { service } = buildWithBooking(b);
-    await pay(service, 'REFUSED');
-    expect(b.status).toBe('confirmed');
+  it('n\'expose plus de paiement de séjour', () => {
+    expect((PaymentsService.prototype as any).createBookingCheckout).toBeUndefined();
   });
 });

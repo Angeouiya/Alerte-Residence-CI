@@ -26,16 +26,19 @@ export default function PolitiqueConfidentialitePage() {
           <h2 className="font-bold text-slate-900">2. Données collectées</h2>
           <p>
             Nom, adresse email, numéro de téléphone, commune de résidence, informations de réservation, et, pour un
-            compte agence, le numéro d&apos;agrément professionnel. Aucune donnée de paiement (numéro de carte, code
-            Mobile Money) n&apos;est stockée par Alerte Résidence : les transactions sont traitées directement par la
-            passerelle de paiement partenaire.
+            compte agence, le numéro d&apos;agrément professionnel. Lorsqu&apos;un voyageur envoie une demande de
+            réservation, son nom, son téléphone et son e-mail sont communiqués à l&apos;hôte du bien, et les coordonnées
+            de l&apos;hôte lui sont communiquées, afin qu&apos;ils puissent se contacter. Le séjour se règle directement
+            entre eux. Pour les abonnements et mises en avant, aucune donnée de paiement (numéro de carte, code Mobile
+            Money) n&apos;est stockée par Alerte Résidence : les transactions sont traitées directement par la passerelle
+            de paiement partenaire.
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="font-bold text-slate-900">3. Finalités du traitement</h2>
           <p>
-            Gestion des comptes, mise en relation entre voyageurs et hôtes, traitement des réservations et paiements,
+            Gestion des comptes, mise en relation entre voyageurs et hôtes, traitement des demandes de réservation, paiement des abonnements,
             messagerie liée à une réservation, et amélioration du service.
           </p>
         </section>
