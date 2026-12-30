@@ -1,19 +1,24 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { DataSource } from 'typeorm';
 import { Booking, Property } from '../../database/entities';
 import {
   CreateBookingDto,
   UpdateBookingStatusDto,
   BookingStatus,
+  PropertyStatus,
   UserRole,
   isValidBookingStatusTransition,
 } from '@alerte-residence/shared';
 import { PropertiesService } from '../properties/properties.service';
 import { PaymentsService } from '../payments/payments.service';
 import { AuditService } from '../audit/audit.service';
+import { getPaymentHoldCutoff, PAYMENT_HOLD_EXPIRED_REASON } from '../../common/services/booking-hold';
 
 @Injectable()
 export class BookingsService {
+  private readonly logger = new Logger(BookingsService.name);
+
   constructor(
     private dataSource: DataSource,
     private propertiesService: PropertiesService,
@@ -37,6 +42,20 @@ export class BookingsService {
     const property = await propertyRepo.findOne({ where: { id: dto.propertyId } });
     if (!property) {
       throw new NotFoundException('Annonce introuvable.');
+    }
+
+    if (property.status !== PropertyStatus.PUBLISHED) {
+      throw new BadRequestException('Cette annonce n\'est pas ouverte à la réservation.');
+    }
+
+    if (this.isHost(property, user)) {
+      throw new ForbiddenException('Vous ne pouvez pas réserver un bien que vous gérez.');
+    }
+
+    // Les dates sont des jours calendaires (AAAA-MM-JJ) ; Abidjan est en UTC toute l'année.
+    const today = new Date().toISOString().slice(0, 10);
+    if (new Date(dto.checkInDate).toISOString().slice(0, 10) < today) {
+      throw new BadRequestException('La date d\'arrivée ne peut pas être dans le passé.');
     }
 
     const nightsCount = Math.round(
@@ -140,7 +159,17 @@ export class BookingsService {
     const bookingRepo = this.dataSource.getRepository(Booking);
     const booking = await this.getVisibleBooking(id, user);
 
-    const check = isValidBookingStatusTransition(booking.status, dto.status, user.role);
+    // Le droit de changer le statut dépend du lien avec CETTE réservation, pas du seul rôle du compte :
+    // un compte propriétaire qui réserve le bien d'un autre n'y est qu'un voyageur, et un voyageur
+    // ne peut qu'annuler (la confirmation passe par le paiement ou par l'hôte du bien).
+    const isAdmin = user.role === UserRole.ADMIN;
+    const isHost = !!booking.property && this.isHost(booking.property, user);
+    if (!isAdmin && !isHost && dto.status !== BookingStatus.CANCELLED) {
+      throw new ForbiddenException('Seul l\'hôte du bien peut effectuer ce changement de statut.');
+    }
+    const effectiveRole = isAdmin || isHost ? user.role : UserRole.TRAVELER;
+
+    const check = isValidBookingStatusTransition(booking.status, dto.status, effectiveRole);
     if (!check.valid) {
       throw new BadRequestException(check.reason);
     }
@@ -161,6 +190,41 @@ export class BookingsService {
     });
 
     return this.formatBookingResponse(booking);
+  }
+
+  /**
+   * Annule les réservations restées impayées au-delà du délai de paiement, pour libérer le calendrier.
+   * (La disponibilité ignore déjà ces réservations : cette tâche met simplement leur statut à jour.)
+   */
+  @Cron(CronExpression.EVERY_5_MINUTES)
+  async expireUnpaidBookings(): Promise<number> {
+    try {
+      const result = await this.dataSource
+        .getRepository(Booking)
+        .createQueryBuilder()
+        .update(Booking)
+        .set({ status: BookingStatus.CANCELLED, cancellationReason: PAYMENT_HOLD_EXPIRED_REASON })
+        .where('status = :status', { status: BookingStatus.PENDING_PAYMENT })
+        .andWhere('"createdAt" <= :holdCutoff', { holdCutoff: getPaymentHoldCutoff() })
+        .execute();
+
+      const expired = result.affected || 0;
+      if (expired > 0) {
+        this.logger.log(`${expired} réservation(s) impayée(s) annulée(s) après expiration du délai de paiement.`);
+      }
+      return expired;
+    } catch (err: any) {
+      this.logger.error(`Échec de l'expiration des réservations impayées : ${err.message}`);
+      return 0;
+    }
+  }
+
+  /** L'utilisateur gère-t-il ce bien (propriétaire, ou membre de l'agence à laquelle il est rattaché) ? */
+  private isHost(property: Pick<Property, 'ownerId' | 'organizationId'>, user: any): boolean {
+    const isOwner = property.ownerId === user.id;
+    const isSameAgency =
+      user.role === UserRole.AGENCY_STAFF && !!user.organizationId && property.organizationId === user.organizationId;
+    return isOwner || isSameAgency;
   }
 
   async getVisibleBooking(id: string, user: any): Promise<Booking> {

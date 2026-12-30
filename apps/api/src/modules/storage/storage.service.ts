@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import * as path from 'path';
 import { StorageProvider, UploadFileParams } from './storage-provider.interface';
 import { LocalStorageProvider } from './providers/local-storage.provider';
 import { S3StorageProvider } from './providers/s3-storage.provider';
@@ -20,16 +21,19 @@ export class StorageService {
       throw new BadRequestException('Aucun fichier fourni.');
     }
 
-    const allowedMimeTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/heic',
-      'video/mp4',
-      'application/pdf',
-    ];
+    // L'extension enregistrée découle du type autorisé, jamais du nom fourni par le client :
+    // un « page.html » annoncé comme image/png est stocké (et servi) en .png, pas en .html.
+    const extensionByMimeType: Record<string, string> = {
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/webp': '.webp',
+      'image/heic': '.heic',
+      'video/mp4': '.mp4',
+      'application/pdf': '.pdf',
+    };
+    const safeExtension = extensionByMimeType[file.mimetype];
 
-    if (!allowedMimeTypes.includes(file.mimetype)) {
+    if (!safeExtension) {
       throw new BadRequestException(
         `Type de fichier non autorisé (${file.mimetype}). Formats acceptés : JPEG, PNG, WEBP, MP4, PDF.`,
       );
@@ -37,7 +41,7 @@ export class StorageService {
 
     return this.provider.uploadFile({
       buffer: file.buffer,
-      filename: file.originalname,
+      filename: `${path.basename(file.originalname, path.extname(file.originalname))}${safeExtension}`,
       mimeType: file.mimetype,
       sizeBytes: file.size,
     });

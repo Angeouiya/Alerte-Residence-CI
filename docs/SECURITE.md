@@ -14,6 +14,12 @@ Dispositifs de sécurité implémentés dans **Alerte Résidence CI** :
 - **Contrôle RBAC** : Rôles strictement cloisonnés (`traveler`, `owner`, `agency_staff`, `admin`) ; au sein d'une agence, un rôle interne (`manager`/`staff`) restreint en plus la création d'annonces et l'accès à la facturation aux seuls Managers.
 - **Vérification de formule côté serveur** : `PlanService` (partagé entre modules) vérifie systématiquement, à chaque action sensible, que le plan actif de l'utilisateur ou de son organisation couvre la fonctionnalité demandée (plafond d'annonces, tableau de bord/export, chat intégré, rapport de suivi, équipe agence) — jamais une simple vérification côté client.
 
+- **Droits sur une réservation liés à la réservation, pas au rôle** : seul l'hôte du bien (propriétaire ou membre de son agence) peut confirmer ou terminer une réservation ; le voyageur, quel que soit le rôle de son compte, ne peut qu'annuler la sienne.
+- **Réservations cohérentes** : uniquement sur une annonce publiée, à partir d'aujourd'hui, et jamais sur un bien que l'on gère soi-même.
+- **Délai de paiement** : une réservation non payée ne retient les dates que `BOOKING_PAYMENT_HOLD_MINUTES` minutes (30 par défaut), puis elle est annulée automatiquement. Un paiement arrivé après ce délai ne confirme la réservation que si les dates sont restées libres ; sinon il est journalisé (`BOOKING_PAYMENT_NEEDS_REFUND`) pour remboursement.
+- **Envoi de fichiers** : réservé aux comptes propriétaire/agence authentifiés ; l'extension enregistrée découle du type de fichier autorisé (jamais du nom fourni) et les fichiers sont servis avec `X-Content-Type-Options: nosniff`.
+- **Fiche publique d'agence** : limitée au nom, au secteur, à la commune et à l'e-mail de contact ; téléphone, n° d'agrément et formule d'abonnement ne sont visibles que du back-office.
+
 ---
 
 ## 2. Journal d'Audit & Traçabilité

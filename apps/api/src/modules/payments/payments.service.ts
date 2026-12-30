@@ -17,6 +17,7 @@ import { CinetPayGateway } from './gateways/cinetpay.gateway';
 import { MockGateway } from './gateways/mock.gateway';
 import { PaymentGateway } from './payment-gateway.interface';
 import { AuditService } from '../audit/audit.service';
+import { getPaymentHoldCutoff, PAYMENT_HOLD_EXPIRED_REASON } from '../../common/services/booking-hold';
 
 @Injectable()
 export class PaymentsService {
@@ -260,7 +261,41 @@ export class PaymentsService {
       if (!booking) return { status: 'ok' };
 
       if (verification.status === PaymentStatus.SUCCESS) {
+        // Un paiement confirme une réservation dont les dates sont encore retenues. Passé le délai de
+        // paiement (réservation expirée, annulée ou non par la tâche planifiée), il ne la confirme que
+        // si personne n'a repris les dates ; sinon elle reste annulée et le paiement est à rembourser.
+        const isPending = booking.status === BookingStatus.PENDING_PAYMENT;
+        const holdExpired = booking.createdAt <= getPaymentHoldCutoff();
+        const expired =
+          (isPending && holdExpired) ||
+          (booking.status === BookingStatus.CANCELLED && booking.cancellationReason === PAYMENT_HOLD_EXPIRED_REASON);
+        const canConfirm = (isPending && !holdExpired) || (expired && !(await this.hasConflictingBooking(booking)));
+
+        if (!canConfirm) {
+          if (isPending) {
+            booking.status = BookingStatus.CANCELLED;
+            booking.cancellationReason = PAYMENT_HOLD_EXPIRED_REASON;
+            await bookingRepo.save(booking);
+          }
+          this.logger.error(
+            `Paiement ${payment.transactionReference} reçu pour la réservation ${booking.id} qui ne peut plus être confirmée (statut "${booking.status}") : à rembourser.`,
+          );
+          await this.auditService.log({
+            action: 'BOOKING_PAYMENT_NEEDS_REFUND',
+            entityName: 'Booking',
+            entityId: booking.id,
+            userId: booking.guestUserId,
+            details: {
+              amountCfa: payment.amountCfa,
+              transactionReference: payment.transactionReference,
+              bookingStatus: booking.status,
+            },
+          });
+          return { status: 'processed', paymentStatus: payment.status };
+        }
+
         booking.status = BookingStatus.CONFIRMED;
+        booking.cancellationReason = null;
         await bookingRepo.save(booking);
 
         const ownerId = booking.property?.ownerId;
@@ -286,7 +321,7 @@ export class PaymentsService {
             transactionReference: payment.transactionReference,
           },
         });
-      } else if (verification.status === PaymentStatus.FAILED) {
+      } else if (verification.status === PaymentStatus.FAILED && booking.status === BookingStatus.PENDING_PAYMENT) {
         booking.status = BookingStatus.CANCELLED;
         booking.cancellationReason = 'Échec du paiement';
         await bookingRepo.save(booking);
@@ -398,6 +433,25 @@ export class PaymentsService {
     }
 
     return { status: 'processed', paymentStatus: payment.status };
+  }
+
+  /** Une autre réservation active occupe-t-elle déjà les dates de celle-ci ? */
+  private async hasConflictingBooking(booking: Booking): Promise<boolean> {
+    const conflict = await this.dataSource
+      .getRepository(Booking)
+      .createQueryBuilder('b')
+      .where('b.propertyId = :propertyId', { propertyId: booking.propertyId })
+      .andWhere('b.id != :id', { id: booking.id })
+      .andWhere('(b.status = :confirmed OR (b.status = :pending AND b.createdAt > :holdCutoff))', {
+        confirmed: BookingStatus.CONFIRMED,
+        pending: BookingStatus.PENDING_PAYMENT,
+        holdCutoff: getPaymentHoldCutoff(),
+      })
+      .andWhere('b.checkInDate < :checkOutDate', { checkOutDate: booking.checkOutDate })
+      .andWhere('b.checkOutDate > :checkInDate', { checkInDate: booking.checkInDate })
+      .getOne();
+
+    return !!conflict;
   }
 
   async simulateMockPayment(transactionReference: string, success: boolean) {

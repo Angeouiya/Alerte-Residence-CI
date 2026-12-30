@@ -19,7 +19,10 @@ export class MockGateway implements PaymentGateway {
 
   async verifyWebhook(headers: Record<string, any>, body: Record<string, any>): Promise<VerifyWebhookResult> {
     const transactionReference = body.cpm_trans_id || body.transactionReference || `TR_${Date.now()}`;
-    const status = body.status === 'FAILED' ? PaymentStatus.FAILED : PaymentStatus.SUCCESS;
+    // Le simulateur envoie 'REFUSED' (comme CinetPay) pour un paiement refusé.
+    const failureStatuses = ['FAILED', 'REFUSED'];
+    const isFailure = failureStatuses.includes(body.status) || failureStatuses.includes(body.cpm_trans_status);
+    const status = isFailure ? PaymentStatus.FAILED : PaymentStatus.SUCCESS;
 
     return {
       isValid: true,

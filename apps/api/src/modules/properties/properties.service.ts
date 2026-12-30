@@ -19,6 +19,7 @@ import { StorageService } from '../storage/storage.service';
 import { PlanService } from '../../common/services/plan.service';
 import { PaymentsService } from '../payments/payments.service';
 import { EmailService } from '../email/email.service';
+import { getPaymentHoldCutoff } from '../../common/services/booking-hold';
 
 @Injectable()
 export class PropertiesService {
@@ -253,11 +254,11 @@ export class PropertiesService {
         `NOT EXISTS (
           SELECT 1 FROM bookings b
           WHERE b."propertyId" = p.id
-          AND b.status IN ('pending_payment', 'confirmed')
+          AND (b.status = 'confirmed' OR (b.status = 'pending_payment' AND b."createdAt" > :holdCutoff))
           AND b."checkInDate" < :checkOut
           AND b."checkOutDate" > :checkIn
         )`,
-        { checkIn: filters.checkIn, checkOut: filters.checkOut },
+        { checkIn: filters.checkIn, checkOut: filters.checkOut, holdCutoff: getPaymentHoldCutoff() },
       );
     }
 
@@ -306,21 +307,32 @@ export class PropertiesService {
   }
 
   /**
-   * Vérifie le chevauchement de dates sur un bien pour une plage donnée (utilisé par la recherche et la réservation)
+   * Vérifie le chevauchement de dates sur un bien pour une plage donnée (utilisé par la réservation).
+   * Une réservation en attente de paiement ne retient les dates que pendant le délai de paiement.
    */
-  async hasOverlappingBooking(propertyId: string, checkInDate: string, checkOutDate: string): Promise<boolean> {
+  async hasOverlappingBooking(
+    propertyId: string,
+    checkInDate: string,
+    checkOutDate: string,
+    excludeBookingId?: string,
+  ): Promise<boolean> {
     const bookingRepo = this.dataSource.getRepository(Booking);
-    const overlap = await bookingRepo
+    const query = bookingRepo
       .createQueryBuilder('b')
       .where('b.propertyId = :propertyId', { propertyId })
-      .andWhere('b.status IN (:...activeStatuses)', {
-        activeStatuses: [BookingStatus.PENDING_PAYMENT, BookingStatus.CONFIRMED],
+      .andWhere('(b.status = :confirmed OR (b.status = :pending AND b.createdAt > :holdCutoff))', {
+        confirmed: BookingStatus.CONFIRMED,
+        pending: BookingStatus.PENDING_PAYMENT,
+        holdCutoff: getPaymentHoldCutoff(),
       })
       .andWhere('b.checkInDate < :checkOutDate', { checkOutDate })
-      .andWhere('b.checkOutDate > :checkInDate', { checkInDate })
-      .getOne();
+      .andWhere('b.checkOutDate > :checkInDate', { checkInDate });
 
-    return !!overlap;
+    if (excludeBookingId) {
+      query.andWhere('b.id != :excludeBookingId', { excludeBookingId });
+    }
+
+    return !!(await query.getOne());
   }
 
   private async getOwnedProperty(id: string, user: any): Promise<Property> {
