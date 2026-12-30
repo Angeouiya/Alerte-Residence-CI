@@ -68,7 +68,7 @@ function RetourContent() {
       )}
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl sm:text-[1.75rem] leading-tight text-slate-900 dark:text-white">
           {resultStatus === 'success'
             ? 'Paiement Confirmé !'
             : resultStatus === 'failed'

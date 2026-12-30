@@ -50,6 +50,13 @@ const config: Config = {
           800: '#7A2424',
           900: '#571919',
         },
+        // Sable — fonds doux qui accompagnent le vert de la marque
+        sand: {
+          50: '#FBF9F4',
+          100: '#F5F1E8',
+          200: '#EBE4D5',
+          300: '#DDD3BE',
+        },
         surface: {
           light: '#FBF9F4',
           card: '#ffffff',
@@ -59,6 +66,7 @@ const config: Config = {
         },
       },
       fontFamily: {
+        display: ['"Fraunces Variable"', 'Fraunces', 'Georgia', 'serif'],
         sans: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       animation: {

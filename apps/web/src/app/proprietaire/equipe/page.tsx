@@ -65,13 +65,10 @@ function EquipeContent() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-card p-6 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-          <Users className="w-5 h-5" />
-        </div>
+      <div className="pb-5 sm:pb-6 border-b border-slate-200/80">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Équipe de l&apos;agence</h1>
-          <p className="text-xs text-slate-500">Réservé au Manager — formule Pro Argent et supérieure</p>
+          <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Équipe de l&apos;agence</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Réservé au Manager — formule Pro Argent et supérieure</p>
         </div>
       </div>
 
@@ -97,7 +94,7 @@ function EquipeContent() {
           )}
 
           <div className="glass-panel p-6 space-y-4 max-w-lg">
-            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+            <h2 className="text-xl sm:text-2xl text-slate-900 flex items-center gap-2">
               <UserPlus className="w-4 h-4 text-brand-600" /> Ajouter un membre
             </h2>
             {errorMsg && <p className="text-xs text-coast-700 bg-coast-50 border border-coast-200 rounded-lg p-2.5">{errorMsg}</p>}
@@ -121,7 +118,7 @@ function EquipeContent() {
           </div>
 
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold text-slate-900">Membres ({members.length})</h2>
+            <h2 className="text-xl sm:text-2xl text-slate-900">Membres ({members.length})</h2>
             {isLoading ? (
               <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
             ) : (

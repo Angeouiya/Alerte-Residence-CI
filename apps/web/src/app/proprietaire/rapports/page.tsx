@@ -42,14 +42,11 @@ function RapportsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-slate-200/80">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-            <BarChart3 className="w-5 h-5" />
-          </div>
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">Rapports de suivi</h1>
-            <p className="text-xs text-slate-500">Génération automatisée hebdomadaire — formule Pro Golden</p>
+            <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Rapports de suivi</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Génération automatisée hebdomadaire — formule Pro Golden</p>
           </div>
         </div>
         {!notEligible && (

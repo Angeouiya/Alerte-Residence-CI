@@ -197,10 +197,10 @@ export default function AbonnementPage() {
     <div className="max-w-6xl mx-auto space-y-12">
       {/* Header */}
       <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <span className="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
+        <span className="inline-flex items-center gap-2 text-[13px] text-brand-800"><span className="w-1.5 h-1.5 rounded-full bg-ivory-500" aria-hidden />
           Offres &amp; Abonnements
         </span>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-[2rem] leading-tight sm:text-5xl text-slate-900 dark:text-white text-balance">
           Une formule adaptée à chaque besoin
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -363,7 +363,7 @@ export default function AbonnementPage() {
       {/* Checkout Form */}
       <div className="glass-panel p-6 sm:p-8 max-w-2xl mx-auto space-y-6">
         <div className="space-y-1 border-b border-slate-200 dark:border-slate-800 pb-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-xl sm:text-2xl text-slate-900 dark:text-white flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-brand-600" />
             Règlement sécurisé — {currentPlanDetails.name}
           </h2>

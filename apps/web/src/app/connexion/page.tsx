@@ -3,7 +3,8 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldAlert, Lock, Mail, Loader2, Sparkles, AlertTriangle, Luggage, KeyRound, Building2 } from 'lucide-react';
+import { AuthShell } from '../../components/AuthShell';
+import { Lock, Mail, Loader2, Sparkles, AlertTriangle, Luggage, KeyRound, Building2 } from 'lucide-react';
 import { useAuth } from '../../lib/auth/context';
 import { useDictionary } from '../../lib/i18n/context';
 import { authDictionary } from '../../lib/i18n/dictionaries/auth';
@@ -46,20 +47,8 @@ function ConnexionForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto space-y-6 animate-enter">
-      <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-brand-400 flex items-center justify-center text-white mx-auto shadow-glow">
-          <ShieldAlert className="w-7 h-7" />
-        </div>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">
-          {t.title}
-        </h1>
-        <p className="text-xs text-slate-500">
-          {t.subtitle}
-        </p>
-      </div>
-
-      <div className="glass-panel p-6 sm:p-8 space-y-5">
+    <AuthShell title={t.title} subtitle={t.subtitle}>
+      <div className="space-y-5">
         {errorMsg && (
           <div className="p-3.5 rounded-xl bg-coast-50 text-coast-800 border border-coast-200 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-coast-500 shrink-0" />
@@ -153,7 +142,7 @@ function ConnexionForm() {
           </Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 

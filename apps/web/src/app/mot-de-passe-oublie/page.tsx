@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { AuthShell } from '../../components/AuthShell';
 import { Mail, ArrowLeft, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { apiRequest } from '../../lib/auth/api';
 
@@ -32,27 +33,12 @@ export default function MotDePasseOubliePage() {
   };
 
   return (
-    <div className="max-w-md mx-auto space-y-6 animate-enter">
-      <div>
-        <Link
-          href="/connexion"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Retour à la connexion
-        </Link>
-      </div>
-
-      <div className="glass-panel p-6 sm:p-8 space-y-5">
-        <div className="text-center space-y-1.5">
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Mot de passe oublié ?
-          </h1>
-          <p className="text-xs text-slate-500">
-            Saisissez votre adresse email pour recevoir un lien de réinitialisation sécurisé.
-          </p>
-        </div>
-
+    <AuthShell
+      title="Mot de passe oublié ?"
+      subtitle="Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation sécurisé."
+      back={{ href: '/connexion', label: 'Retour à la connexion' }}
+    >
+      <div className="space-y-5">
         {errorMsg && (
           <div className="p-3.5 rounded-xl bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
@@ -104,6 +90,6 @@ export default function MotDePasseOubliePage() {
           </form>
         )}
       </div>
-    </div>
+    </AuthShell>
   );
 }

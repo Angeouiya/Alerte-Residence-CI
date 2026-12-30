@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -112,6 +112,18 @@ export default function LogementDetailPage() {
     }
   };
 
+  // Téléphone : une barre « Réserver » reste sous le pouce tant que le formulaire n'est pas à l'écran
+  const bookingRef = useRef<HTMLDivElement>(null);
+  const [bookingVisible, setBookingVisible] = useState(false);
+  const hasProperty = Boolean(property);
+  useEffect(() => {
+    const el = bookingRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setBookingVisible(entry.isIntersecting), { threshold: 0.15 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasProperty]);
+
   if (isLoading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
@@ -125,7 +137,7 @@ export default function LogementDetailPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
       <div className="lg:col-span-2 space-y-6">
         <PhotoGallery photos={property.photos || []} title={property.title} />
 
@@ -146,9 +158,9 @@ export default function LogementDetailPage() {
               </span>
             )}
           </div>
-          <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{property.title}</h1>
+          <h1 className="text-[1.7rem] leading-tight sm:text-4xl text-slate-900 dark:text-white text-balance">{property.title}</h1>
 
-          <div className="flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400 pt-1">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-slate-600 dark:text-slate-400 pt-1">
             <span className="flex items-center gap-1.5">
               <BedDouble className="w-4 h-4" /> {property.bedrooms} {t.bedrooms}
             </span>
@@ -160,12 +172,12 @@ export default function LogementDetailPage() {
             </span>
           </div>
 
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-2">{property.description}</p>
+          <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed pt-2 max-w-2xl">{property.description}</p>
 
           {property.amenities?.length > 0 && (
-            <div className="pt-4 space-y-2">
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{t.amenities}</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+            <div className="mt-6 pt-6 border-t border-slate-200/80 space-y-4">
+              <h2 className="text-xl sm:text-2xl text-slate-900 dark:text-white">{t.amenities}</h2>
+              <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-3">
                 {property.amenities.map((a: string) => (
                   <AmenityBadge key={a} amenityKey={a} />
                 ))}
@@ -174,10 +186,10 @@ export default function LogementDetailPage() {
           )}
 
           {ratings && ratings.items.length > 0 && (
-            <div className="pt-6 space-y-3">
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+            <div className="mt-6 pt-6 border-t border-slate-200/80 space-y-4">
+              <h2 className="text-xl sm:text-2xl text-slate-900 dark:text-white">
                 Avis des voyageurs ({ratings.count})
-              </h3>
+              </h2>
               <div className="space-y-3">
                 {ratings.items.map((r: any) => (
                   <div key={r.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
@@ -199,8 +211,8 @@ export default function LogementDetailPage() {
       </div>
 
       {/* Booking Card */}
-      <div className="lg:col-span-1">
-        <div className="glass-panel p-6 space-y-4 sticky top-24">
+      <div className="lg:col-span-1 scroll-mt-20" ref={bookingRef}>
+        <div className="rounded-3xl bg-white border border-slate-200/80 shadow-card-hover p-5 sm:p-6 space-y-4 lg:sticky lg:top-28">
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-semibold text-slate-900 dark:text-white">{formatCfa(property.pricePerNightCfa)}</span>
             <span className="text-xs text-slate-500">{t.perNight}</span>
@@ -287,7 +299,7 @@ export default function LogementDetailPage() {
                 </div>
               )}
 
-              <button type="button" onClick={handleBook} disabled={isBooking} className="btn-accent w-full py-3 text-sm">
+              <button type="button" onClick={handleBook} disabled={isBooking} className="btn-primary w-full py-3.5 rounded-2xl text-[15px]">
                 {isBooking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {isBooking ? t.booking : t.bookNow}
               </button>
@@ -300,6 +312,22 @@ export default function LogementDetailPage() {
           )}
         </div>
       </div>
+
+      {!sentRequest && !bookingVisible && (
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2.5 flex items-center justify-between gap-4 animate-fade-in">
+          <p className="min-w-0">
+            <span className="block text-base font-semibold text-slate-900 tabular-nums leading-tight">{formatCfa(property.pricePerNightCfa)}</span>
+            <span className="block text-[11px] text-slate-500">{t.perNightLong}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="btn-primary shrink-0 px-6 py-3 rounded-full"
+          >
+            {t.reserve}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

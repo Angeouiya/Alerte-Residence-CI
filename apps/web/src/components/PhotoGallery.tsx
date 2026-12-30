@@ -16,7 +16,7 @@ export function PhotoGallery({ photos, title }: { photos: CarouselPhoto[]; title
 
   return (
     <div className="space-y-2.5">
-      <div className="relative rounded-2xl overflow-hidden">
+      <div className="relative -mx-4 -mt-6 sm:mx-0 sm:mt-0 sm:rounded-3xl overflow-hidden">
         <PhotoCarousel
           photos={photos}
           alt={title}
@@ -40,7 +40,7 @@ export function PhotoGallery({ photos, title }: { photos: CarouselPhoto[]; title
       </div>
 
       {photos.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto p-1 -m-1 no-scrollbar">
           {photos.map((photo, i) => (
             <button
               key={photo.id || photo.url + i}
@@ -49,7 +49,7 @@ export function PhotoGallery({ photos, title }: { photos: CarouselPhoto[]; title
               onDoubleClick={() => setLightboxIndex(i)}
               aria-label={`Afficher la photo ${i + 1}`}
               aria-current={i === current}
-              className={`shrink-0 w-24 sm:w-28 aspect-[4/3] rounded-xl overflow-hidden transition-all ${
+              className={`shrink-0 w-20 sm:w-28 aspect-[4/3] rounded-xl overflow-hidden transition-all ${
                 i === current
                   ? 'ring-2 ring-brand-600 ring-offset-2 ring-offset-[#FBF9F4] dark:ring-offset-slate-950'
                   : 'opacity-70 hover:opacity-100'

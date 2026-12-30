@@ -107,13 +107,10 @@ export default function MesReservationsPage() {
   return (
     <RequireAuth>
       <div className="space-y-6">
-        <div className="glass-card p-6 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-            <CalendarCheck className="w-5 h-5" />
-          </div>
+        <div className="pb-5 sm:pb-6 border-b border-slate-200/80">
           <div>
-            <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Mes réservations</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Mes réservations</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
               Vos demandes et séjours. L&apos;hôte accepte ou refuse chaque demande ; le séjour se règle directement avec lui.
             </p>
           </div>

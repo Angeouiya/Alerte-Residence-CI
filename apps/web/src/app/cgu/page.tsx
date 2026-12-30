@@ -6,7 +6,7 @@ export const metadata = { title: 'Conditions générales d\'utilisation — Aler
 export default function CguPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <h1 className="text-2xl font-semibold text-slate-900">Conditions générales d&apos;utilisation</h1>
+      <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Conditions générales d&apos;utilisation</h1>
 
       <div className="glass-card p-4 flex items-start gap-3 border-ivory-400 bg-ivory-50/60">
         <AlertTriangle className="w-5 h-5 text-ivory-600 shrink-0 mt-0.5" />
@@ -18,7 +18,7 @@ export default function CguPage() {
 
       <div className="glass-panel p-6 sm:p-8 space-y-5 text-sm text-slate-700 leading-relaxed">
         <section className="space-y-2">
-          <h2 className="font-semibold text-slate-900">1. Objet</h2>
+          <h2 className="text-lg sm:text-xl text-slate-900">1. Objet</h2>
           <p>
             Les présentes Conditions Générales d&apos;Utilisation (CGU) régissent l&apos;accès et l&apos;utilisation de la
             plateforme Alerte Résidence, éditée par [Raison sociale], immatriculée au Registre du Commerce et du Crédit
@@ -27,7 +27,7 @@ export default function CguPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-semibold text-slate-900">2. Services proposés</h2>
+          <h2 className="text-lg sm:text-xl text-slate-900">2. Services proposés</h2>
           <p>
             Alerte Résidence met en relation des voyageurs et résidents temporaires avec des propriétaires et agences
             proposant des résidences meublées à la location de courte ou moyenne durée en Côte d&apos;Ivoire. La
@@ -37,7 +37,7 @@ export default function CguPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-semibold text-slate-900">3. Comptes utilisateurs</h2>
+          <h2 className="text-lg sm:text-xl text-slate-900">3. Comptes utilisateurs</h2>
           <p>
             L&apos;utilisation de certaines fonctionnalités nécessite la création d&apos;un compte (voyageur, propriétaire
             ou agence). L&apos;utilisateur s&apos;engage à fournir des informations exactes et à maintenir la
@@ -47,7 +47,7 @@ export default function CguPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-semibold text-slate-900">4. Réservations et paiements</h2>
+          <h2 className="text-lg sm:text-xl text-slate-900">4. Réservations et paiements</h2>
           <p>
             Toute réservation prend la forme d&apos;une demande adressée à l&apos;hôte, soumise à la disponibilité réelle
             du bien. Elle devient effective lorsque l&apos;hôte l&apos;accepte. En envoyant une demande, le voyageur accepte
@@ -59,7 +59,7 @@ export default function CguPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-semibold text-slate-900">5. Responsabilités</h2>
+          <h2 className="text-lg sm:text-xl text-slate-900">5. Responsabilités</h2>
           <p>
             Alerte Résidence agit en tant qu&apos;intermédiaire technique entre voyageurs et hôtes. La responsabilité de
             l&apos;exactitude des annonces publiées incombe au propriétaire ou à l&apos;agence qui les a créées.
@@ -67,7 +67,7 @@ export default function CguPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="font-semibold text-slate-900">6. Droit applicable</h2>
+          <h2 className="text-lg sm:text-xl text-slate-900">6. Droit applicable</h2>
           <p>Les présentes CGU sont soumises au droit ivoirien. Tout litige relève de la compétence des juridictions de [Ville].</p>
         </section>
 

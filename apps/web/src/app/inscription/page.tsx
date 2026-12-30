@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { AuthShell } from '../../components/AuthShell';
 import { Lock, Mail, User, Phone, Sparkles, AlertTriangle, Building2 } from 'lucide-react';
 import { useAuth } from '../../lib/auth/context';
 import { useDictionary } from '../../lib/i18n/context';
@@ -70,16 +71,8 @@ function InscriptionForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto space-y-6 animate-enter">
-      <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white mx-auto shadow-glow">
-          {type === 'agence' ? <Building2 className="w-7 h-7" /> : <Sparkles className="w-7 h-7" />}
-        </div>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{title}</h1>
-        <p className="text-xs text-slate-500">{subtitle}</p>
-      </div>
-
-      <div className="glass-panel p-6 sm:p-8 space-y-5">
+    <AuthShell title={title} subtitle={subtitle}>
+      <div className="space-y-5">
         {errorMsg && (
           <div className="p-3.5 rounded-xl bg-coast-50 text-coast-800 border border-coast-200 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-coast-500 shrink-0" />
@@ -186,7 +179,7 @@ function InscriptionForm() {
             </div>
           </div>
 
-          <button type="submit" disabled={isLoading} className="btn-accent w-full py-3 text-sm">
+          <button type="submit" disabled={isLoading} className="btn-primary w-full py-3 text-sm">
             {isLoading ? t.submitting : t.submit}
           </button>
         </form>
@@ -198,7 +191,7 @@ function InscriptionForm() {
           </Link>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 }
 

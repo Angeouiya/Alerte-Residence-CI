@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { AuthShell } from '../../components/AuthShell';
 import { Lock, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { apiRequest } from '../../lib/auth/api';
 
@@ -52,17 +53,8 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto space-y-6 animate-enter">
-      <div className="glass-panel p-6 sm:p-8 space-y-5">
-        <div className="text-center space-y-1.5">
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Nouveau mot de passe
-          </h1>
-          <p className="text-xs text-slate-500">
-            Définissez votre nouveau mot de passe pour sécuriser votre compte.
-          </p>
-        </div>
-
+    <AuthShell title="Nouveau mot de passe" subtitle="Définissez votre nouveau mot de passe pour sécuriser votre compte.">
+      <div className="space-y-5">
         {errorMsg && (
           <div className="p-3.5 rounded-xl bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
@@ -122,7 +114,7 @@ function ResetPasswordForm() {
           </form>
         )}
       </div>
-    </div>
+    </AuthShell>
   );
 }
 

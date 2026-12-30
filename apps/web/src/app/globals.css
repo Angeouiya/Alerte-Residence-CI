@@ -8,10 +8,17 @@
     font-feature-settings: 'cv11', 'ss01';
   }
 
+  /* Titres : une serif de caractère, jamais grasse ; l'interface reste en Inter */
   h1,
-  h2,
+  h2 {
+    font-family: theme('fontFamily.display');
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-optical-sizing: auto;
+  }
+
   h3 {
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   strong,
@@ -74,4 +81,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-slate-400 dark:bg-slate-600;
+}
+
+/* Rangées qui défilent au doigt, sans barre visible */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

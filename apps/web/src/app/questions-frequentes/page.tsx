@@ -34,11 +34,8 @@ export default function QuestionsFrequentesPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white mx-auto shadow-glow">
-          <HelpCircle className="w-7 h-7" />
-        </div>
-        <h1 className="text-2xl font-semibold text-slate-900">Questions fréquentes</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Questions fréquentes</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
           Vous ne trouvez pas de réponse ?{' '}
           <Link href="/nous-contacter" className="font-semibold text-brand-600 hover:underline">
             Contactez-nous
