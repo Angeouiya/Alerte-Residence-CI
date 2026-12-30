@@ -46,7 +46,7 @@ function RapportsContent() {
         <div className="flex items-center gap-3">
           <div>
             <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Rapports de suivi</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Génération automatisée hebdomadaire — formule Pro Golden</p>
+            <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-400 mt-1.5">Génération automatisée hebdomadaire — formule Pro Golden</p>
           </div>
         </div>
         {!notEligible && (

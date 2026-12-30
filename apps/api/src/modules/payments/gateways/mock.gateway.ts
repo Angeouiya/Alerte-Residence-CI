@@ -8,7 +8,7 @@ export class MockGateway implements PaymentGateway {
     const returnBase = params.returnUrl || 'http://localhost:3000/abonnement/retour';
     const separator = returnBase.includes('?') ? '&' : '?';
     // URL vers le simulateur de paiement interactif intégré au frontend
-    const simulatorUrl = `${returnBase}${separator}ref=${params.transactionReference}&amount=${params.amountCfa}&plan=${params.metadata?.plan || ''}&method=${params.paymentMethod}&mock=1`;
+    const simulatorUrl = `${returnBase}${separator}mock=1`;
 
     return {
       paymentUrl: simulatorUrl,
@@ -29,7 +29,7 @@ export class MockGateway implements PaymentGateway {
       transactionReference,
       gatewayReference: `MOCK_PAY_${Date.now()}`,
       status,
-      amountCfa: body.amountCfa ? parseInt(body.amountCfa, 10) : 5000,
+      amountCfa: body.amountCfa ? parseInt(body.amountCfa, 10) : undefined,
       rawPayload: body,
     };
   }

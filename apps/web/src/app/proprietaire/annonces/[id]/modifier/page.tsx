@@ -105,7 +105,7 @@ function ModifierAnnonceContent() {
       <div className="pb-5 sm:pb-6 border-b border-slate-200/80">
         <div>
           <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Modifier l&apos;annonce</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Les modifications sont visibles immédiatement si l&apos;annonce est publiée</p>
+          <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-400 mt-1.5">Les modifications sont visibles immédiatement si l&apos;annonce est publiée</p>
         </div>
       </div>
 

@@ -6,6 +6,7 @@ const config: Config = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/lib/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
@@ -71,6 +72,8 @@ const config: Config = {
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out forwards',
+        enter: 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'sheet-up': 'sheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         'pulse-subtle': 'pulseSubtle 2.5s infinite ease-in-out',
         'spin-slow': 'spin 12s linear infinite',
@@ -79,6 +82,10 @@ const config: Config = {
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
+        },
+        sheetUp: {
+          '0%': { transform: 'translateY(100%)' },
+          '100%': { transform: 'translateY(0)' },
         },
         slideUp: {
           '0%': { opacity: '0', transform: 'translateY(12px)' },

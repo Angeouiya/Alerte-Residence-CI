@@ -12,19 +12,23 @@ import {
   Handshake,
   MapPin,
   Search,
+  SlidersHorizontal,
   Users,
 } from 'lucide-react';
-import { CI_COMMUNES } from '@alerte-residence/shared';
+import { CI_CITIES } from '@alerte-residence/shared';
 import { apiRequest } from '../lib/auth/api';
 import { PropertyCard } from '../components/PropertyCard';
 import { TypeTabs, type TypeFilter } from '../components/TypeTabs';
+import { Sheet } from '../components/Sheet';
+import { StayFields } from '../components/StayFields';
 import { useDictionary } from '../lib/i18n/context';
 import { homeDictionary } from '../lib/i18n/dictionaries/home';
 
 export default function HomePage() {
   const router = useRouter();
   const t = useDictionary(homeDictionary);
-  const [commune, setCommune] = useState('');
+  const [city, setCity] = useState('');
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(2);
@@ -44,10 +48,10 @@ export default function HomePage() {
     };
   }, [type]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
     const params = new URLSearchParams();
-    if (commune) params.set('commune', commune);
+    if (city) params.set('city', city);
     if (checkIn) params.set('checkIn', checkIn);
     if (checkOut) params.set('checkOut', checkOut);
     if (guests) params.set('guests', String(guests));
@@ -61,21 +65,47 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="space-y-16 sm:space-y-24">
+    <div className="space-y-10 sm:space-y-24">
       {/* ───────── Accroche + recherche ───────── */}
       <section className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center lg:pt-4">
-        {/* Photo — téléphone */}
-        <div className="lg:hidden relative -mx-4 -mt-6 sm:mx-0 sm:mt-0">
-          <div className="aspect-[5/4] sm:rounded-3xl overflow-hidden rounded-b-[2rem]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/home/villa-piscine.jpg" alt="" className="w-full h-full object-cover" />
+        {/* Téléphone : photo, titre court et barre de recherche, comme dans une application */}
+        <div className="lg:hidden min-w-0 -mx-4 -mt-6 sm:mx-0 sm:mt-0 space-y-4">
+          <div className="relative">
+            <div className="aspect-[4/3] sm:aspect-[16/9] sm:rounded-3xl overflow-hidden rounded-b-[2rem]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/villa-piscine.jpg" alt="" className="w-full h-full object-cover" />
+            </div>
+            <div className="absolute inset-0 rounded-b-[2rem] sm:rounded-3xl bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" aria-hidden />
+            <h1 className="absolute inset-x-5 bottom-12 text-[1.9rem] leading-[1.1] text-white text-balance">{t.heroShort}</h1>
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="absolute inset-x-4 -bottom-7 flex items-center gap-3 pl-4 pr-2 py-2 rounded-full bg-white shadow-card-hover border border-slate-200/70 text-left"
+            >
+              <Search className="w-5 h-5 text-brand-700 shrink-0" strokeWidth={2} aria-hidden />
+              <span className="flex-1 min-w-0">
+                <span className="block text-[15px] font-medium text-slate-900">{t.pillTitle}</span>
+                <span className="block text-xs text-slate-500 truncate">{t.pillHint}</span>
+              </span>
+              <span className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-700 shrink-0" aria-hidden>
+                <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
+              </span>
+            </button>
           </div>
-          <span className="absolute left-4 bottom-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-xs font-medium text-slate-900 shadow-card">
-            <BadgeCheck className="w-4 h-4 text-brand-600" strokeWidth={1.75} aria-hidden /> {t.badgeVerified}
-          </span>
+          <div className="pt-8 px-4 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar">
+            {CI_CITIES.map((c) => (
+              <Link
+                key={c.name}
+                href={`/recherche?city=${encodeURIComponent(c.name)}`}
+                className="shrink-0 px-4 py-2 rounded-full bg-white border border-slate-200 text-[13px] font-medium text-slate-700 active:bg-sand-100"
+              >
+                {c.name}
+              </Link>
+            ))}
+          </div>
         </div>
 
-        <div className="lg:col-span-6 xl:col-span-6 space-y-6 sm:space-y-8">
+        <div className="hidden lg:block lg:col-span-6 xl:col-span-6 space-y-8">
           <div className="space-y-4 sm:space-y-5">
             <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] text-brand-800">
               <span className="w-1.5 h-1.5 rounded-full bg-ivory-500" aria-hidden />
@@ -93,9 +123,9 @@ export default function HomePage() {
                 <MapPin className="w-4 h-4 text-brand-600 shrink-0" strokeWidth={1.75} aria-hidden />
                 <span className="flex-1 min-w-0">
                   <span className="block text-[11px] text-slate-500">{t.where}</span>
-                  <select value={commune} onChange={(e) => setCommune(e.target.value)} className="w-full bg-transparent text-sm text-slate-900 outline-none -ml-1">
+                  <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full bg-transparent text-sm text-slate-900 outline-none -ml-1">
                     <option value="">{t.allCommunes}</option>
-                    {CI_COMMUNES.map((c) => (
+                    {CI_CITIES.map((c) => (
                       <option key={c.name} value={c.name}>
                         {c.name}
                       </option>
@@ -163,21 +193,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ───────── Engagements ───────── */}
-      <section className="grid sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x divide-slate-200/80 border-y border-slate-200/80 py-7 sm:py-9">
-        {valueProps.map((v) => (
-          <div key={v.title} className="flex sm:flex-col gap-4 sm:gap-3 sm:px-8 first:sm:pl-0 last:sm:pr-0">
-            <span className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
-              <v.icon className="w-5 h-5" strokeWidth={1.75} aria-hidden />
-            </span>
-            <div className="space-y-1">
-              <h3 className="text-[15px] font-medium text-slate-900">{v.title}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{v.desc}</p>
-            </div>
-          </div>
-        ))}
-      </section>
-
       {/* ───────── Annonces à la une ───────── */}
       <section className="space-y-5 sm:space-y-7">
         <div className="flex items-end justify-between gap-4">
@@ -208,20 +223,35 @@ export default function HomePage() {
         )}
       </section>
 
+      {/* ───────── Engagements ───────── */}
+      <section className="grid grid-cols-3 gap-3 sm:gap-0 sm:divide-x divide-slate-200/80 border-y border-slate-200/80 py-6 sm:py-9">
+        {valueProps.map((v) => (
+          <div key={v.title} className="flex flex-col items-center text-center sm:items-start sm:text-left gap-2.5 sm:gap-3 sm:px-8 first:sm:pl-0 last:sm:pr-0">
+            <span className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+              <v.icon className="w-5 h-5" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div className="space-y-1">
+              <h3 className="text-xs leading-snug sm:text-[15px] font-medium text-slate-900">{v.title}</h3>
+              <p className="hidden sm:block text-sm text-slate-600 leading-relaxed">{v.desc}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+
       {/* ───────── Comment ça marche ───────── */}
       <section className="-mx-4 sm:mx-0 sm:rounded-[2rem] bg-sand-100">
-        <div className="px-4 sm:px-12 lg:px-14 py-12 sm:py-16 space-y-8 sm:space-y-12">
+        <div className="px-5 sm:px-12 lg:px-14 py-9 sm:py-16 space-y-6 sm:space-y-12">
           <div className="max-w-2xl space-y-3">
             <h2 className="text-2xl sm:text-4xl text-slate-900">{t.howTitle}</h2>
-            <p className="text-[15px] text-slate-600 leading-relaxed">{t.howSubtitle}</p>
+            <p className="hidden sm:block text-[15px] text-slate-600 leading-relaxed">{t.howSubtitle}</p>
           </div>
-          <ol className="grid md:grid-cols-3 gap-8 md:gap-10">
+          <ol className="grid md:grid-cols-3 gap-5 md:gap-10">
             {t.steps.map((step, i) => (
               <li key={step.title} className="flex md:flex-col gap-5 md:gap-4 md:border-t md:border-slate-900/15 md:pt-6">
-                <span className="font-display text-4xl sm:text-5xl leading-none text-brand-700/80 tabular-nums w-12 md:w-auto shrink-0">0{i + 1}</span>
+                <span className="font-display text-3xl sm:text-5xl leading-none text-brand-700/80 tabular-nums w-10 md:w-auto shrink-0">0{i + 1}</span>
                 <div className="space-y-1.5">
                   <h3 className="text-base sm:text-lg font-medium text-slate-900">{step.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{step.desc}</p>
+                  <p className="hidden sm:block text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                 </div>
               </li>
             ))}
@@ -229,18 +259,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ───────── Communes ───────── */}
-      <section className="space-y-5 sm:space-y-7">
-        <h2 className="text-2xl sm:text-4xl text-slate-900">{t.communesTitle}</h2>
-        <div className="flex flex-wrap gap-2 sm:gap-2.5">
-          {CI_COMMUNES.map((c) => (
+      {/* ───────── Villes (ordinateur ; sur téléphone la rangée de villes est sous la recherche) ───────── */}
+      <section className="hidden lg:block space-y-7">
+        <h2 className="text-4xl text-slate-900">{t.citiesTitle}</h2>
+        <div className="grid grid-cols-4 xl:grid-cols-7 gap-3">
+          {CI_CITIES.map((c) => (
             <Link
               key={c.name}
-              href={`/recherche?commune=${encodeURIComponent(c.name)}`}
-              className="group inline-flex items-center gap-2 pl-3.5 pr-3 py-2 rounded-full bg-white border border-slate-200 text-sm text-slate-700 hover:border-brand-600 hover:text-brand-800 transition-colors"
+              href={`/recherche?city=${encodeURIComponent(c.name)}`}
+              className="group flex flex-col justify-between gap-6 p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-brand-600 hover:shadow-card transition-all"
             >
-              {c.name}
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-600 transition-colors" aria-hidden />
+              <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-brand-600 transition-colors self-end" aria-hidden />
+              <span>
+                <span className="block font-display text-xl xl:text-base 2xl:text-xl leading-tight text-slate-900">{c.name}</span>
+                <span className="block text-xs text-slate-500 mt-0.5">{t.cityCaptions[c.name] || ''}</span>
+              </span>
             </Link>
           ))}
         </div>
@@ -251,24 +284,72 @@ export default function HomePage() {
         <div className="p-7 sm:p-12 lg:p-14 space-y-5 sm:space-y-6 flex flex-col justify-center">
           <p className="text-xs sm:text-[13px] text-ivory-300">{t.hostEyebrow}</p>
           <h2 className="text-[1.7rem] leading-tight sm:text-4xl text-white text-balance">{t.hostTitle}</h2>
-          <p className="text-[15px] text-brand-100/90 leading-relaxed max-w-md">{t.hostText}</p>
+          <p className="hidden sm:block text-[15px] text-brand-100/90 leading-relaxed max-w-md">{t.hostText}</p>
           <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
             <Link href="/abonnement" className="btn-accent rounded-full px-6 py-3">
               {t.hostCta} <ArrowRight className="w-4 h-4" aria-hidden />
             </Link>
             <Link
               href="/inscription?type=proprietaire"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium text-white border border-white/25 hover:bg-white/10 transition-colors"
+              className="hidden sm:inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium text-white border border-white/25 hover:bg-white/10 transition-colors"
             >
               {t.hostCtaSecondary}
             </Link>
           </div>
         </div>
-        <div className="relative min-h-[220px] lg:min-h-[420px]">
+        <div className="relative hidden sm:block min-h-[220px] lg:min-h-[420px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/home/maison-jardin.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
         </div>
       </section>
+
+      <Sheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title={t.sheetTitle}
+        footer={
+          <button type="button" onClick={() => handleSearch()} className="btn-primary w-full py-3.5 rounded-xl text-[15px]">
+            <Search className="w-4 h-4" aria-hidden />
+            {t.search}
+          </button>
+        }
+      >
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <p className="label-text !mb-0">{t.where}</p>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.where}>
+              {[{ name: '' }, ...CI_CITIES].map((c) => {
+                const active = city === c.name;
+                return (
+                  <button
+                    key={c.name || 'all'}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setCity(c.name)}
+                    className={`px-3.5 py-2 rounded-full text-[13px] font-medium border transition-colors ${
+                      active ? 'bg-brand-700 border-brand-700 text-white' : 'bg-white border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {c.name || t.allCommunes}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <StayFields
+            checkIn={checkIn}
+            checkOut={checkOut}
+            guests={guests}
+            onChange={(next) => {
+              if (next.checkIn !== undefined) setCheckIn(next.checkIn);
+              if (next.checkOut !== undefined) setCheckOut(next.checkOut);
+              if (next.guests !== undefined) setGuests(next.guests);
+            }}
+            labels={{ arrival: t.arrival, departure: t.departure, travellers: t.travellers }}
+          />
+        </div>
+      </Sheet>
     </div>
   );
 }

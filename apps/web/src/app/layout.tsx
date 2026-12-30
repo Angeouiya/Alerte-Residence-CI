@@ -40,7 +40,7 @@ export default function RootLayout({
             </main>
             <SiteFooter />
             {/* Réserve la place de la barre d'onglets fixe sur téléphone */}
-            <div className="lg:hidden h-16 bg-brand-950 pb-[env(safe-area-inset-bottom)] box-content" aria-hidden />
+            <div className="lg:hidden h-16 pb-[env(safe-area-inset-bottom)] box-content" aria-hidden />
           </AuthProvider>
         </LanguageProvider>
       </body>

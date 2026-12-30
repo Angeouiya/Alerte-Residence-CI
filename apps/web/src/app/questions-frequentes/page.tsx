@@ -35,7 +35,7 @@ export default function QuestionsFrequentesPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="text-center space-y-2">
         <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Questions fréquentes</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+        <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-400 mt-1.5">
           Vous ne trouvez pas de réponse ?{' '}
           <Link href="/nous-contacter" className="font-semibold text-brand-600 hover:underline">
             Contactez-nous

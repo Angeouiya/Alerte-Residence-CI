@@ -110,7 +110,7 @@ export default function MesReservationsPage() {
         <div className="pb-5 sm:pb-6 border-b border-slate-200/80">
           <div>
             <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Mes réservations</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+            <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-400 mt-1.5">
               Vos demandes et séjours. L&apos;hôte accepte ou refuse chaque demande ; le séjour se règle directement avec lui.
             </p>
           </div>

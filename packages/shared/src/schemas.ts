@@ -51,6 +51,7 @@ export const PublishPropertySchema = z.object({
 export type PublishPropertyDto = z.infer<typeof PublishPropertySchema>;
 
 export const SearchPropertiesQuerySchema = z.object({
+  city: z.string().optional(),
   commune: z.string().optional(),
   checkIn: z.string().optional(),
   checkOut: z.string().optional(),
@@ -135,6 +136,13 @@ export const ResetPasswordSchema = z.object({
 });
 
 export type ResetPasswordDto = z.infer<typeof ResetPasswordSchema>;
+
+export const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Mot de passe actuel requis'),
+  newPassword: z.string().min(8, 'Le nouveau mot de passe doit comporter au moins 8 caractères'),
+});
+
+export type ChangePasswordDto = z.infer<typeof ChangePasswordSchema>;
 
 // Souscription & Paiement (Abonnement SaaS Propriétaire/Agence)
 export const CreateSubscriptionSchema = z.object({

@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Loader2, Mail } from 'lucide-react';
 import { AuthShell } from '../../components/AuthShell';
-import { Mail, ArrowLeft, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Field, FormError, FormSuccess } from '../../components/FormFields';
 import { apiRequest } from '../../lib/auth/api';
 
 export default function MotDePasseOubliePage() {
@@ -35,61 +36,43 @@ export default function MotDePasseOubliePage() {
   return (
     <AuthShell
       title="Mot de passe oublié ?"
-      subtitle="Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation sécurisé."
+      subtitle={successData ? undefined : 'Indiquez votre e-mail : nous vous envoyons un lien.'}
       back={{ href: '/connexion', label: 'Retour à la connexion' }}
     >
-      <div className="space-y-5">
-        {errorMsg && (
-          <div className="p-3.5 rounded-xl bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-
-        {successData ? (
-          <div className="text-center space-y-4 pt-2">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-6 h-6" />
+      {successData ? (
+        <FormSuccess title={successData.message}>
+          {successData.devResetToken && (
+            <div className="p-3.5 rounded-xl bg-ivory-50 border border-ivory-300 text-[13px] space-y-2.5">
+              <p className="text-ivory-900">Mode test : lien direct</p>
+              <Link href={`/reinitialiser-mot-de-passe?token=${successData.devResetToken}`} className="btn-primary w-full">
+                Réinitialiser maintenant
+              </Link>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300">{successData.message}</p>
-
-            {successData.devResetToken && (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs space-y-2">
-                <span className="font-semibold text-amber-800 dark:text-amber-300 block">
-                  🧪 Lien de test direct (Mode Dev) :
-                </span>
-                <Link
-                  href={`/reinitialiser-mot-de-passe?token=${successData.devResetToken}`}
-                  className="btn-primary text-xs w-full"
-                >
-                  Réinitialiser maintenant
-                </Link>
-              </div>
-            )}
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="label-text">Adresse Email</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="votre.email@exemple.ci"
-                  required
-                  className="input-field pl-9"
-                />
-              </div>
-            </div>
-
-            <button type="submit" disabled={isLoading} className="btn-primary w-full py-3 text-sm">
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Envoyer les instructions'}
-            </button>
-          </form>
-        )}
-      </div>
+          )}
+          <Link href="/connexion" className="btn-secondary w-full">
+            Retour à la connexion
+          </Link>
+        </FormSuccess>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <FormError>{errorMsg}</FormError>
+          <Field
+            label="E-mail"
+            icon={Mail}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="vous@exemple.ci"
+            required
+          />
+          <button type="submit" disabled={isLoading} className="btn-primary w-full py-3.5 rounded-xl text-[15px]">
+            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : 'Recevoir le lien'}
+          </button>
+        </form>
+      )}
     </AuthShell>
   );
 }

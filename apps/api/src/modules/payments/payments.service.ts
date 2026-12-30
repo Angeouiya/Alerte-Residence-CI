@@ -1,4 +1,4 @@
-import { Injectable, Logger, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, ForbiddenException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { Payment, Subscription, User, Organization, Notification, PropertyBoost } from '../../database/entities';
 import {
@@ -14,7 +14,7 @@ import {
 } from '@alerte-residence/shared';
 import { CinetPayGateway } from './gateways/cinetpay.gateway';
 import { MockGateway } from './gateways/mock.gateway';
-import { PaymentGateway } from './payment-gateway.interface';
+import { PaymentGateway, VerifyWebhookResult } from './payment-gateway.interface';
 import { AuditService } from '../audit/audit.service';
 
 @Injectable()
@@ -42,6 +42,27 @@ export class PaymentsService {
       process.env.NODE_ENV === 'production' &&
       process.env.ALLOW_MOCK_PAYMENTS_IN_PROD !== 'true'
     );
+  }
+
+  /** Page du site qui affiche le résultat d'un paiement. */
+  webReturnUrl(transactionReference: string, type?: string): string {
+    const base = process.env.PAYMENT_RETURN_URL || 'http://localhost:3000/abonnement/retour';
+    const params = new URLSearchParams({ ref: transactionReference });
+    if (type) params.set('type', type);
+    return `${base}${base.includes('?') ? '&' : '?'}${params.toString()}`;
+  }
+
+  /**
+   * Adresse de retour remise à la passerelle. Le guichet réel peut renvoyer le client en POST,
+   * ce qu'une page du site ne sait pas recevoir : il repasse donc par l'API, qui le redirige.
+   * Le simulateur, lui, ouvre directement la page du site.
+   */
+  private buildReturnUrl(transactionReference: string, type?: string): string {
+    if (this.gateway === this.mockGateway) return this.webReturnUrl(transactionReference, type);
+    const apiBase = (process.env.API_BASE_URL || 'http://localhost:3001').replace(/\/$/, '');
+    const params = new URLSearchParams({ ref: transactionReference });
+    if (type) params.set('type', type);
+    return `${apiBase}/payments/return?${params.toString()}`;
   }
 
   /** À appeler avant de créer toute entité en attente de paiement. */
@@ -102,7 +123,7 @@ export class PaymentsService {
       }),
     );
 
-    const returnUrl = process.env.PAYMENT_RETURN_URL || 'http://localhost:3000/abonnement/retour';
+    const returnUrl = this.buildReturnUrl(transactionRef);
     const notifyUrl = process.env.PAYMENT_NOTIFY_URL || 'http://localhost:3001/payments/webhook/cinetpay';
 
     const session = await this.gateway.initiatePayment({
@@ -146,7 +167,7 @@ export class PaymentsService {
       }),
     );
 
-    const returnUrl = `${process.env.PAYMENT_RETURN_URL || 'http://localhost:3000/abonnement/retour'}?type=boost`;
+    const returnUrl = this.buildReturnUrl(transactionRef, 'boost');
     const notifyUrl = process.env.PAYMENT_NOTIFY_URL || 'http://localhost:3001/payments/webhook/cinetpay';
 
     const session = await this.gateway.initiatePayment({
@@ -172,11 +193,6 @@ export class PaymentsService {
 
   async handleWebhook(headers: Record<string, any>, body: Record<string, any>) {
     const payRepo = this.dataSource.getRepository(Payment);
-    const subRepo = this.dataSource.getRepository(Subscription);
-    const boostRepo = this.dataSource.getRepository(PropertyBoost);
-    const userRepo = this.dataSource.getRepository(User);
-    const orgRepo = this.dataSource.getRepository(Organization);
-    const notifRepo = this.dataSource.getRepository(Notification);
 
     if (this.isMockGatewayBlocked()) {
       this.logger.warn('Webhook refusé : passerelle simulée interdite en production.');
@@ -199,11 +215,51 @@ export class PaymentsService {
       return { status: 'not_found' };
     }
 
-    // Mettre à jour le paiement
-    payment.status = verification.status;
+    return this.applyVerification(payment, verification, body);
+  }
+
+  /**
+   * Applique à un paiement le verdict de la passerelle (notification ou interrogation directe).
+   * Rejouable sans risque : un paiement déjà validé n'est jamais retraité ni rétrogradé.
+   */
+  private async applyVerification(payment: Payment, verification: VerifyWebhookResult, rawBody?: Record<string, any>) {
+    const payRepo = this.dataSource.getRepository(Payment);
+    const subRepo = this.dataSource.getRepository(Subscription);
+    const boostRepo = this.dataSource.getRepository(PropertyBoost);
+    const userRepo = this.dataSource.getRepository(User);
+    const orgRepo = this.dataSource.getRepository(Organization);
+    const notifRepo = this.dataSource.getRepository(Notification);
+
+    if (payment.status === PaymentStatus.SUCCESS) {
+      return { status: 'processed', paymentStatus: payment.status };
+    }
+
+    let status = verification.status;
+    let errorMessage = verification.errorMessage || null;
+
+    // Un paiement n'est validé que si le montant encaissé est bien celui attendu
+    if (
+      status === PaymentStatus.SUCCESS &&
+      verification.amountCfa !== undefined &&
+      !payment.bookingId &&
+      verification.amountCfa !== payment.amountCfa
+    ) {
+      this.logger.error(
+        `Montant inattendu pour ${payment.transactionReference} : reçu ${verification.amountCfa}, attendu ${payment.amountCfa}.`,
+      );
+      status = PaymentStatus.FAILED;
+      errorMessage = 'Le montant encaissé ne correspond pas au montant attendu.';
+    }
+
+    // Toujours en attente côté passerelle : rien ne change
+    if (status === PaymentStatus.PENDING) {
+      return { status: 'processed', paymentStatus: payment.status };
+    }
+
+    payment.status = status;
     payment.gatewayReference = verification.gatewayReference || payment.gatewayReference;
-    payment.errorMessage = verification.errorMessage || null;
-    payment.rawGatewayResponse = verification.rawPayload || body;
+    payment.errorMessage = errorMessage;
+    payment.rawGatewayResponse = verification.rawPayload || rawBody || payment.rawGatewayResponse;
     await payRepo.save(payment);
 
     // Le séjour ne se paie plus en ligne (il se règle entre le voyageur et l'hôte) : un ancien
@@ -217,7 +273,7 @@ export class PaymentsService {
       const boost = payment.boost;
       if (!boost) return { status: 'ok' };
 
-      if (verification.status === PaymentStatus.SUCCESS) {
+      if (status === PaymentStatus.SUCCESS) {
         const now = new Date();
         boost.status = BoostStatus.ACTIVE;
         boost.startsAt = now;
@@ -238,7 +294,7 @@ export class PaymentsService {
     const subscription = payment.subscription;
     if (!subscription) return { status: 'ok' };
 
-    if (verification.status === PaymentStatus.SUCCESS) {
+    if (status === PaymentStatus.SUCCESS) {
       const now = new Date();
       const endsAt = new Date(now.getTime() + subscription.durationMonths * 30 * 24 * 3600 * 1000);
 
@@ -288,7 +344,7 @@ export class PaymentsService {
           transactionReference: payment.transactionReference,
         },
       });
-    } else if (verification.status === PaymentStatus.FAILED) {
+    } else {
       subscription.status = SubscriptionStatus.CANCELLED;
       await subRepo.save(subscription);
 
@@ -298,13 +354,100 @@ export class PaymentsService {
         entityId: payment.id,
         userId: subscription.userId,
         details: {
-          errorMessage: verification.errorMessage,
+          errorMessage,
           transactionReference: payment.transactionReference,
         },
       });
     }
 
     return { status: 'processed', paymentStatus: payment.status };
+  }
+
+  /** Vrai si ce paiement appartient à l'utilisateur (ou à son agence). */
+  private ownsPayment(payment: Payment, user: any): boolean {
+    const sameOrg = (orgId?: string | null) => Boolean(orgId && user.organizationId && orgId === user.organizationId);
+    if (payment.subscription) {
+      return payment.subscription.userId === user.id || sameOrg(payment.subscription.organizationId);
+    }
+    const property = payment.boost?.property;
+    if (property) {
+      return property.ownerId === user.id || sameOrg(property.organizationId);
+    }
+    return false;
+  }
+
+  private describePayment(payment: Payment) {
+    const subscription = payment.subscription;
+    const boost = payment.boost;
+    return {
+      transactionReference: payment.transactionReference,
+      status: payment.status,
+      amountCfa: payment.amountCfa,
+      paymentMethod: payment.paymentMethod,
+      kind: subscription ? ('subscription' as const) : boost ? ('boost' as const) : ('other' as const),
+      label: subscription
+        ? `${this.getPlanLabel(subscription.plan)} — ${subscription.durationMonths} mois`
+        : boost
+          ? `Mise en avant — ${BOOST_PRICING[boost.tier]?.label || boost.tier}${boost.property?.title ? ` · ${boost.property.title}` : ''}`
+          : 'Paiement',
+      plan: subscription?.plan ?? null,
+      validUntil: subscription?.endsAt ?? boost?.endsAt ?? null,
+      errorMessage: payment.status === PaymentStatus.FAILED ? payment.errorMessage || null : null,
+      createdAt: payment.createdAt,
+      updatedAt: payment.updatedAt,
+    };
+  }
+
+  /**
+   * État d'un paiement, pour la page de retour. La notification de la passerelle fait foi ; si elle
+   * tarde, la passerelle est interrogée directement pour ne pas laisser le client dans l'attente.
+   */
+  async getPaymentStatus(transactionReference: string, user: any) {
+    const payRepo = this.dataSource.getRepository(Payment);
+    const payment = await payRepo.findOne({
+      where: { transactionReference },
+      relations: ['subscription', 'boost', 'boost.property'],
+    });
+
+    // Même réponse pour « inconnu » et « pas à vous » : on ne confirme pas l'existence d'une référence
+    if (!payment || !this.ownsPayment(payment, user)) {
+      throw new NotFoundException('Paiement introuvable.');
+    }
+
+    const ageMs = Date.now() - new Date(payment.createdAt).getTime();
+    if (payment.status === PaymentStatus.PENDING && this.gateway.checkTransaction && ageMs > 10_000 && !this.isMockGatewayBlocked()) {
+      try {
+        const verification = await this.gateway.checkTransaction(transactionReference);
+        if (verification?.isValid) await this.applyVerification(payment, verification);
+      } catch (err: any) {
+        this.logger.warn(`Interrogation de la passerelle impossible pour ${transactionReference} : ${err.message}`);
+      }
+    }
+
+    return this.describePayment(payment);
+  }
+
+  /** Historique des paiements de l'utilisateur (abonnements et mises en avant), du plus récent au plus ancien. */
+  async listMyPayments(user: any) {
+    const query = this.dataSource
+      .getRepository(Payment)
+      .createQueryBuilder('pay')
+      .leftJoinAndSelect('pay.subscription', 'sub')
+      .leftJoinAndSelect('pay.boost', 'boost')
+      .leftJoinAndSelect('boost.property', 'prop')
+      .where('pay.bookingId IS NULL');
+
+    if (user.organizationId) {
+      query.andWhere('(sub.userId = :uid OR sub.organizationId = :oid OR prop.ownerId = :uid OR prop.organizationId = :oid)', {
+        uid: user.id,
+        oid: user.organizationId,
+      });
+    } else {
+      query.andWhere('(sub.userId = :uid OR prop.ownerId = :uid)', { uid: user.id });
+    }
+
+    const payments = await query.orderBy('pay.createdAt', 'DESC').take(30).getMany();
+    return payments.map((payment) => this.describePayment(payment));
   }
 
   async simulateMockPayment(transactionReference: string, success: boolean) {

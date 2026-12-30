@@ -68,7 +68,7 @@ function EquipeContent() {
       <div className="pb-5 sm:pb-6 border-b border-slate-200/80">
         <div>
           <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Équipe de l&apos;agence</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Réservé au Manager — formule Pro Argent et supérieure</p>
+          <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-400 mt-1.5">Réservé au Manager — formule Pro Argent et supérieure</p>
         </div>
       </div>
 

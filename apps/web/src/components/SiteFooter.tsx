@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ChevronDown, PhoneCall } from 'lucide-react';
+import { PhoneCall } from 'lucide-react';
 
 const EXPLORE = [
   { href: '/recherche', label: 'Rechercher une résidence' },
@@ -17,7 +17,7 @@ const HELP = [
   { href: '/mentions-legales', label: 'Mentions légales' },
 ];
 
-const EMERGENCY = [
+export const EMERGENCY_NUMBERS = [
   { label: 'SODECI — dépannage eau', number: '175' },
   { label: 'CIE — dépannage électricité', number: '179' },
   { label: 'Sapeurs-pompiers militaires', number: '180' },
@@ -25,43 +25,11 @@ const EMERGENCY = [
   { label: 'SAMU Abidjan', number: '185' },
 ];
 
+/** Pied de page du site sur ordinateur. Sur téléphone, ces liens sont dans l'onglet « Compte ». */
 export function SiteFooter() {
   return (
-    <footer className="bg-brand-950 text-brand-100/80 text-sm">
-      {/* Téléphone : l'essentiel, replié */}
-      <div className="lg:hidden px-4 pt-8 pb-6 space-y-5">
-        <p className="font-display text-xl text-white tracking-tight">
-          Alerte Résidence <span className="text-ivory-400">CI</span>
-        </p>
-        <details className="group border-y border-white/10">
-          <summary className="flex items-center justify-between gap-3 py-3.5 text-white cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <span className="inline-flex items-center gap-2">
-              <PhoneCall className="w-4 h-4 text-ivory-400" strokeWidth={1.75} aria-hidden /> Urgences Côte d&apos;Ivoire
-            </span>
-            <ChevronDown className="w-4 h-4 text-brand-100/60 transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <ul className="pb-4 space-y-2.5">
-            {EMERGENCY.map((item) => (
-              <li key={item.label} className="flex items-baseline justify-between gap-4">
-                <span>{item.label}</span>
-                <span className="text-white tabular-nums">{item.number}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2.5 text-[13px]">
-          {HELP.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="hover:text-white transition-colors">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-brand-100/60">© {new Date().getFullYear()} Alerte Résidence CI. Tous droits réservés. SHK.</p>
-      </div>
-
-      <div className="hidden lg:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
+    <footer className="hidden lg:block bg-brand-950 text-brand-100/80 text-sm">
+      <div className="max-w-7xl mx-auto px-8 pt-14 pb-8">
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-10">
           <div className="col-span-2 lg:col-span-4 space-y-4">
             <p className="font-display text-2xl text-white tracking-tight">
@@ -100,7 +68,7 @@ export function SiteFooter() {
             }
             className="col-span-2 lg:col-span-3"
           >
-            {EMERGENCY.map((item) => (
+            {EMERGENCY_NUMBERS.map((item) => (
               <li key={item.label} className="flex items-baseline justify-between gap-4">
                 <span>{item.label}</span>
                 <span className="text-white tabular-nums">{item.number}</span>

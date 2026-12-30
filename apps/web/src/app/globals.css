@@ -3,9 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-[#FBF9F4] text-slate-900 antialiased min-h-screen flex flex-col font-sans;
     font-feature-settings: 'cv11', 'ss01';
+    overscroll-behavior-y: none;
   }
 
   /* Titres : une serif de caractère, jamais grasse ; l'interface reste en Inter */
@@ -52,7 +57,7 @@
 
   /* Champs de saisie */
   .input-field {
-    @apply w-full px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all;
+    @apply w-full min-w-0 px-4 py-3 sm:py-2.5 rounded-xl text-base sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all;
   }
 
   .label-text {

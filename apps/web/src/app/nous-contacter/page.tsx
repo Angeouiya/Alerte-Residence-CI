@@ -47,7 +47,7 @@ export default function NousContacterPage() {
     <div className="max-w-lg mx-auto space-y-6">
       <div className="text-center space-y-2">
         <h1 className="text-[1.75rem] leading-tight sm:text-4xl text-slate-900 dark:text-white">Nous contacter</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Une question, une difficulté ? Écrivez-nous, nous vous répondons rapidement.</p>
+        <p className="hidden sm:block text-sm text-slate-600 dark:text-slate-400 mt-1.5">Une question, une difficulté ? Écrivez-nous, nous vous répondons rapidement.</p>
       </div>
 
       <div className="glass-panel p-6 sm:p-8 space-y-5">

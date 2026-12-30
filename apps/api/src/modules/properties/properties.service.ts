@@ -14,6 +14,7 @@ import {
   FREE_LISTING_LIMIT,
   BoostStatus,
   BOOST_PRICING,
+  communesOfCity,
 } from '@alerte-residence/shared';
 import { StorageService } from '../storage/storage.service';
 import { PlanService } from '../../common/services/plan.service';
@@ -218,6 +219,10 @@ export class PropertiesService {
 
     if (filters.commune) {
       query.andWhere('LOWER(p.commune) = LOWER(:commune)', { commune: filters.commune });
+    } else if (filters.city) {
+      // Une ville couvre plusieurs communes (Abidjan) ou une seule (Bouaké, San-Pédro…)
+      const communes = communesOfCity(filters.city).map((name) => name.toLowerCase());
+      query.andWhere('LOWER(p.commune) IN (:...communes)', { communes });
     }
 
     if (filters.type) {

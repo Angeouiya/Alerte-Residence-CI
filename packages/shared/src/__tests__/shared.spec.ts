@@ -6,6 +6,10 @@ import {
   isWithinIvoryCoast,
   calculateHaversineDistanceMeters,
   findNearestCommune,
+  CI_CITIES,
+  CI_COMMUNES,
+  communesOfCity,
+  cityOfCommune,
   CreatePropertySchema,
   CreateBookingSchema,
   PropertyType,
@@ -113,6 +117,32 @@ describe('Shared Package Logic', () => {
         guestsCount: 2,
       });
       expect(result.success).toBe(false);
+    });
+  });
+
+  describe('villes de Côte d\'Ivoire', () => {
+    it('regroupe les communes d\'Abidjan sous une seule ville', () => {
+      const abidjan = CI_CITIES.find((c) => c.name === 'Abidjan');
+      expect(abidjan?.communes).toContain('Cocody');
+      expect(abidjan?.communes).toContain('Bingerville');
+      expect(abidjan?.communes).not.toContain('Bouaké');
+    });
+
+    it('ne classe aucune commune dans deux villes, et n\'en oublie aucune', () => {
+      const all = CI_CITIES.flatMap((c) => c.communes);
+      expect(new Set(all).size).toBe(all.length);
+      expect(all.length).toBe(CI_COMMUNES.length);
+    });
+
+    it('retrouve les communes d\'une ville sans tenir compte de la casse', () => {
+      expect(communesOfCity('abidjan').length).toBeGreaterThan(5);
+      expect(communesOfCity('Bouaké')).toEqual(['Bouaké']);
+      expect(communesOfCity('Man')).toEqual(['Man']);
+    });
+
+    it('retrouve la ville d\'une commune', () => {
+      expect(cityOfCommune('Cocody')).toBe('Abidjan');
+      expect(cityOfCommune('San-Pédro')).toBe('San-Pédro');
     });
   });
 });
