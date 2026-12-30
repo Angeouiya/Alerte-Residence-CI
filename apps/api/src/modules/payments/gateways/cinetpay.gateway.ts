@@ -86,7 +86,7 @@ export class CinetPayGateway implements PaymentGateway {
         };
       }
 
-      this.logger.error(`CinetPay initialization error: ${JSON.stringify(data)}`);
+      this.logger.error('Échec de l’initialisation du paiement CinetPay.');
       throw new Error(data.message || 'Échec de l\'initialisation du paiement CinetPay');
     } catch (err: any) {
       this.logger.error(`CinetPay network exception: ${err.message}`);
@@ -101,7 +101,8 @@ export class CinetPayGateway implements PaymentGateway {
    *     notification ne suffit jamais à valider un paiement.
    */
   async verifyWebhook(headers: Record<string, any>, body: Record<string, any>): Promise<VerifyWebhookResult> {
-    const transactionId = body.cpm_trans_id || body.transaction_id;
+    // Seule la référence incluse dans la signature peut déclencher une vérification.
+    const transactionId = typeof body?.cpm_trans_id === 'string' ? body.cpm_trans_id : '';
     const token = headers['x-token'] || headers['X-Token'];
     const reject = (errorMessage: string): VerifyWebhookResult => ({
       isValid: false,
@@ -124,7 +125,7 @@ export class CinetPayGateway implements PaymentGateway {
       return reject('Signature webhook manquante');
     }
 
-    if (!transactionId) {
+    if (!transactionId.trim()) {
       return reject('Référence de transaction manquante');
     }
 
@@ -133,7 +134,11 @@ export class CinetPayGateway implements PaymentGateway {
       return reject('Signature webhook non valide');
     }
 
-    if (this.siteId && body.cpm_site_id && String(body.cpm_site_id) !== this.siteId) {
+    if (
+      !this.siteId ||
+      !['string', 'number'].includes(typeof body.cpm_site_id) ||
+      String(body.cpm_site_id) !== this.siteId
+    ) {
       this.logger.warn(`Webhook CinetPay pour un autre site (${body.cpm_site_id}) : transaction ${transactionId} ignorée.`);
       return reject('Identifiant de site inattendu');
     }
@@ -163,27 +168,39 @@ export class CinetPayGateway implements PaymentGateway {
         body: JSON.stringify({ apikey: this.apiKey, site_id: this.siteId, transaction_id: transactionReference }),
         signal: AbortSignal.timeout(15_000),
       });
+      if (!response.ok) return null;
       data = await response.json();
     } catch (err: any) {
       this.logger.warn(`Vérification CinetPay impossible pour ${transactionReference} : ${err.message}`);
       return null;
     }
 
-    const gatewayStatus = String(data?.data?.status || '').toUpperCase();
+    const result = data?.data;
+    if (!result || typeof result.status !== 'string') return null;
+    if (result.transaction_id !== undefined && result.transaction_id !== transactionReference) return null;
+    if (result.currency !== undefined && result.currency !== 'XOF') return null;
+
+    // CinetPay peut renvoyer des francs entiers sous la forme « 25000.00 ».
+    const raw = result.amount;
+    const amount = typeof raw === 'number' || (typeof raw === 'string' && /^\d+(?:\.0+)?$/.test(raw))
+      ? Number(raw)
+      : NaN;
+    const amountCfa = Number.isSafeInteger(amount) && amount > 0 ? amount : undefined;
+    const gatewayStatus = result.status.toUpperCase();
     let status = PaymentStatus.PENDING;
     if (data?.code === '00' && gatewayStatus === 'ACCEPTED') {
+      if (amountCfa === undefined) return null;
       status = PaymentStatus.SUCCESS;
     } else if (['REFUSED', 'CANCELED', 'CANCELLED'].includes(gatewayStatus)) {
       status = PaymentStatus.FAILED;
     }
 
-    const amount = parseInt(String(data?.data?.amount ?? ''), 10);
     return {
       isValid: true,
       transactionReference,
       gatewayReference: data?.data?.operator_id || undefined,
       status,
-      amountCfa: Number.isNaN(amount) ? undefined : amount,
+      amountCfa,
       errorMessage: status === PaymentStatus.FAILED ? data?.message || 'Paiement refusé' : undefined,
       rawPayload: data,
     };

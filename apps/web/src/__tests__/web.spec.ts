@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatCfa, formatDateFr } from '../lib/utils';
+import { formatCfa, formatDateFr, safeRedirect } from '../lib/utils';
 
 describe('Web App Utilities & Integration Tests', () => {
   it('formats CFA currency amounts with proper currency suffix', () => {
@@ -40,5 +40,19 @@ describe('Paiements — aides de l\'interface', () => {
     expect(paymentMethodLabel('orange_money')).toBe('Orange Money');
     expect(paymentMethodLabel('inconnu')).toBe('Paiement');
     expect(Object.keys(PAYMENT_STATUS).sort()).toEqual(['cancelled', 'failed', 'pending', 'success']);
+  });
+});
+
+
+describe('Destination après connexion', () => {
+  it('conserve le chemin, les filtres et le fragment internes', () => {
+    const target = '/recherche?city=Bouak%C3%A9#resultats';
+    expect(safeRedirect(target)).toBe(target);
+  });
+
+  it('refuse les destinations externes ou ambiguës', () => {
+    for (const target of [null, '', 'https://example.org', '//example.org', '/\\example.org', '/\t/example.org', '/\n/example.org']) {
+      expect(safeRedirect(target)).toBe('/');
+    }
   });
 });

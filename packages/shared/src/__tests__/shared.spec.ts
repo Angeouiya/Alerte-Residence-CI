@@ -12,6 +12,7 @@ import {
   cityOfCommune,
   CreatePropertySchema,
   CreateBookingSchema,
+  SearchPropertiesQuerySchema,
   PropertyType,
 } from '../index';
 
@@ -107,6 +108,21 @@ describe('Shared Package Logic', () => {
         guestsCount: 2,
       });
       expect(result.success).toBe(true);
+    });
+
+    it('checks calendar dates for bookings and searches, including leap years', () => {
+      const booking = {
+        propertyId: '11111111-1111-4111-8111-111111111111',
+        checkOutDate: '2028-03-01',
+        guestsCount: 1,
+      };
+      expect(CreateBookingSchema.safeParse({ ...booking, checkInDate: '2028-02-29' }).success).toBe(true);
+      for (const date of ['2027-02-29', '2028-02-30', '02/11/2027']) {
+        expect(CreateBookingSchema.safeParse({ ...booking, checkInDate: date }).success).toBe(false);
+        expect(SearchPropertiesQuerySchema.safeParse({ checkOut: date }).success).toBe(false);
+      }
+      expect(SearchPropertiesQuerySchema.safeParse({ checkIn: '2028-03-01', checkOut: '2028-02-29' }).success).toBe(false);
+      expect(SearchPropertiesQuerySchema.safeParse({ checkIn: '2028-02-29' }).success).toBe(true);
     });
 
     it('rejects a booking where checkout is before checkin', () => {

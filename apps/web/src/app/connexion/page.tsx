@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Building2, KeyRound, Loader2, Luggage, Mail } from 'lucide-react';
 import { AuthShell } from '../../components/AuthShell';
 import { Field, FormError, PasswordField } from '../../components/FormFields';
+import { safeRedirect } from '../../lib/utils';
 import { useAuth } from '../../lib/auth/context';
 import { useDictionary } from '../../lib/i18n/context';
 import { authDictionary } from '../../lib/i18n/dictionaries/auth';
@@ -15,11 +16,6 @@ const DEMO_ACCOUNTS = [
   { email: 'proprietaire@example.ci', label: 'Propriétaire', icon: KeyRound },
   { email: 'agence@riviera-conciergerie.ci', label: 'Agence', icon: Building2 },
 ];
-
-/** Seules les adresses internes au site sont acceptées comme destination après connexion. */
-function safeRedirect(target: string | null | undefined): string {
-  return target && target.startsWith('/') && !target.startsWith('//') ? target : '/';
-}
 
 function ConnexionForm() {
   const router = useRouter();

@@ -149,13 +149,13 @@ describe('CinetPayGateway — notification signée puis vérifiée', () => {
   const CINETPAY_ENV = ['CINETPAY_API_KEY', 'CINETPAY_SITE_ID', 'CINETPAY_WEBHOOK_SECRET'] as const;
   const saved = Object.fromEntries(CINETPAY_ENV.map((k) => [k, process.env[k]]));
 
-  function gatewayWith(checkResponse: any | Error) {
+  function gatewayWith(checkResponse: any | Error, ok = true) {
     process.env.CINETPAY_API_KEY = 'cle-api';
     process.env.CINETPAY_SITE_ID = '123456';
     process.env.CINETPAY_WEBHOOK_SECRET = 'cle-secrete';
     const fetchMock = vi.fn(async () => {
       if (checkResponse instanceof Error) throw checkResponse;
-      return { json: async () => checkResponse } as any;
+      return { ok, json: async () => checkResponse } as any;
     });
     vi.stubGlobal('fetch', fetchMock);
     return { gateway: new CinetPayGateway(), fetchMock };
@@ -186,6 +186,43 @@ describe('CinetPayGateway — notification signée puis vérifiée', () => {
       if (saved[k] === undefined) delete process.env[k];
       else process.env[k] = saved[k];
     }
+  });
+
+  it('exige le site et la référence signée avant toute requête', async () => {
+    const { gateway, fetchMock } = gatewayWith({});
+    for (const body of [
+      { ...notification, cpm_site_id: undefined },
+      { ...notification, cpm_site_id: ['123456'] },
+      { ...notification, cpm_trans_id: '', transaction_id: 'ARCI_1' },
+      { ...notification, cpm_trans_id: ['ARCI_1'] },
+    ]) {
+      const headers = { 'x-token': computeCinetPayToken(body, 'cle-secrete') };
+      expect((await gateway.verifyWebhook(headers, body)).isValid).toBe(false);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('laisse en attente une confirmation incomplète ou incohérente', async () => {
+    const headers = { 'x-token': computeCinetPayToken(notification, 'cle-secrete') };
+    for (const detail of [
+      {}, { amount: 0 }, { amount: -1 }, { amount: '25000.01' }, { amount: '25000abc' },
+      { amount: [25000] }, { amount: '9007199254740992' },
+      { amount: 25000, currency: 'EUR' }, { amount: 25000, transaction_id: 'ARCI_2' },
+    ]) {
+      const { gateway } = gatewayWith({ code: '00', data: { status: 'ACCEPTED', ...detail } });
+      expect((await gateway.verifyWebhook(headers, notification)).status).toBe('pending');
+    }
+  });
+
+  it('ignore une erreur HTTP même si son contenu indique un succès', async () => {
+    const { gateway } = gatewayWith({ code: '00', data: { status: 'ACCEPTED', amount: 25000 } }, false);
+    expect(await gateway.checkTransaction('ARCI_1')).toBeNull();
+  });
+
+  it('accepte des francs entiers avec une partie décimale nulle', async () => {
+    const data = { status: 'ACCEPTED', amount: '25000.00', currency: 'XOF', transaction_id: 'ARCI_1' };
+    const { gateway } = gatewayWith({ code: '00', data });
+    expect(await gateway.checkTransaction('ARCI_1')).toMatchObject({ status: 'success', amountCfa: 25000 });
   });
 
   it('signe la concaténation des champs dans l\'ordre prévu', () => {
